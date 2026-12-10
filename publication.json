@@ -1,0 +1,170 @@
+{
+  "challenge_id": "challenge-83d4f050",
+  "bundle_sha256": "56214cf66da96c4c2cdbcb7ba7832dbfeae2c533c4429e3e0f06cd0b6857fc19",
+  "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
+  "publication_tag": "pathway-v9-evidence",
+  "public_work_path": "outputs/SKILL.md",
+  "public_scope": "The submitted Skill's 21 text resources, mirrored at the repository root and at outputs/, results/, and skills/pathway-evidence/. No development log, native model conversation, or credential store is uploaded by this publication.",
+  "resource_count": 21,
+  "resource_bytes": 151738,
+  "resources": [
+    {
+      "path": "GITHUB_URL.txt",
+      "mode": "100644",
+      "size_bytes": 102,
+      "sha256": "c8e7b3547583f98f00b311b1447e3c75401ded07babb8fb876e4c729f288d432",
+      "git_blob_sha": "5337cf4c95ab71ddce58974bed968a8bb1bc21cb"
+    },
+    {
+      "path": "METHOD.md",
+      "mode": "100644",
+      "size_bytes": 7901,
+      "sha256": "e3ffacf6fab9ddd2b7121ffbf942e0dacbeeec26b54e7c6991d862ed60bce7b6",
+      "git_blob_sha": "73c3c07fb381e2d372970656bb3a7624d863490b"
+    },
+    {
+      "path": "SKILL.md",
+      "mode": "100644",
+      "size_bytes": 3162,
+      "sha256": "9dc0f435a3936aa9440b45645850b14f918cd8c8921e4c42df323d86dd0e71c2",
+      "git_blob_sha": "7a2927f1abadb4a4ee4ecaff04c012a702bedf79"
+    },
+    {
+      "path": "examples/README.md",
+      "mode": "100644",
+      "size_bytes": 1322,
+      "sha256": "c455b17489c3dc702d0fc3c6bb171d4a8571f469f7a0b68ad331a386ed6234a3",
+      "git_blob_sha": "2a0d9589c179dcb3637b181ee945798b0480313d"
+    },
+    {
+      "path": "examples/example_case.json",
+      "mode": "100644",
+      "size_bytes": 553,
+      "sha256": "e011bd18c3a42a16d937bd988d4c129a53dc8708f1fec21db9e3db9e2c5d5bc0",
+      "git_blob_sha": "a66a48860c9263330ba89301a2bba1cc46966754"
+    },
+    {
+      "path": "examples/example_graph.json",
+      "mode": "100644",
+      "size_bytes": 5100,
+      "sha256": "16b428032ea4561e349a69d04f11fc3d0e7e861547850ec8658bcaae35c472f4",
+      "git_blob_sha": "cfcf4dc11ce25b026619768187ac6d02e100cead"
+    },
+    {
+      "path": "examples/example_source.md",
+      "mode": "100644",
+      "size_bytes": 533,
+      "sha256": "7a92f2db60218b19f455a39118913a07ed22f8a27be287c2d083a0cb31144775",
+      "git_blob_sha": "7d1216a20c1893ea4c381f12e453e2555eeebc37"
+    },
+    {
+      "path": "examples/missing_case.json",
+      "mode": "100644",
+      "size_bytes": 114,
+      "sha256": "cf479c6bbdddd3f146914d95796ff05f49b5dca5686c3921d30a2a4ace2bc313",
+      "git_blob_sha": "9f06f5b453fa9bbac5d3dda22ee0ce1e7d54a9c4"
+    },
+    {
+      "path": "lib/caseio.py",
+      "mode": "100755",
+      "size_bytes": 17814,
+      "sha256": "a53f4427c0f37e100b7f93fe738f0d70698c07c94a031a700d2ba0420619ded0",
+      "git_blob_sha": "a4571bf181ad1a6a55cdca9bfbbbee42c1a1c0c0"
+    },
+    {
+      "path": "lib/evidence.py",
+      "mode": "100755",
+      "size_bytes": 3209,
+      "sha256": "20df77778ece6f107ce59747d787eb254c283948a87b02e32f7442e524ed0815",
+      "git_blob_sha": "bddc07b64d98f5ee909de35e533a1fd65358347e"
+    },
+    {
+      "path": "lib/export.py",
+      "mode": "100755",
+      "size_bytes": 17418,
+      "sha256": "910c21432c73b13f56926aed54d510350132c5aa4bc3cd4f43815504b44e8b7d",
+      "git_blob_sha": "2bddd9066c1f536cc2d2da357e6534522a8ca3d9"
+    },
+    {
+      "path": "lib/fonts.py",
+      "mode": "100755",
+      "size_bytes": 5031,
+      "sha256": "cb828763778cda86ab16fbea46a97c3228cf22444f3910bdebd9e4714a00bb32",
+      "git_blob_sha": "0c56d9893ec373ad78b88e86c0d4910ce13fa4c3"
+    },
+    {
+      "path": "lib/source_edit.py",
+      "mode": "100755",
+      "size_bytes": 6663,
+      "sha256": "1beb6889f8cddbb07176a9f009e3c32ea7444dd8277cac06c3896fd8d2d00bc3",
+      "git_blob_sha": "9f5fdb630a536ff1f7f4453727b2b745bcd8779e"
+    },
+    {
+      "path": "lib/svg.py",
+      "mode": "100755",
+      "size_bytes": 29843,
+      "sha256": "227e1e5cdb96fd7e067cd548173502f0ba6eb661016e5d2e038260a6344cb812",
+      "git_blob_sha": "a1558ed67b0dca245fb797d1897639a64beba1e4"
+    },
+    {
+      "path": "lib/verify.py",
+      "mode": "100755",
+      "size_bytes": 20096,
+      "sha256": "e83d67e63fbce8ec8d78181a18cf8f99932fa567a92c95cdc763e513360b4d7f",
+      "git_blob_sha": "d06c9217e8a20ac2be45325969484986a7f3ca7c"
+    },
+    {
+      "path": "run.py",
+      "mode": "100755",
+      "size_bytes": 23222,
+      "sha256": "a3ec5fffa597d52b44dc145e82b5740ab389e7bdfa9eb1dc7f0b428daf3b50ce",
+      "git_blob_sha": "1f43bc2f266b2c91c840d147ca585849f980cba0"
+    },
+    {
+      "path": "schema/case.schema.json",
+      "mode": "100644",
+      "size_bytes": 759,
+      "sha256": "a3da01d5f8c642894af7bef188865eb1a5799d06a2288b5d0e5f6dc7295d9935",
+      "git_blob_sha": "79f742c7f1b8ac93c751b6b5021ca4a030a48c6e"
+    },
+    {
+      "path": "schema/graph.schema.json",
+      "mode": "100644",
+      "size_bytes": 5415,
+      "sha256": "20946468e5291772c16c13ca40111cd75b2a2236fd9f4b585f6be0da3df1a072",
+      "git_blob_sha": "847b47a55a791a73c1b276b9ae80ec706cf41431"
+    },
+    {
+      "path": "schema/result.schema.json",
+      "mode": "100644",
+      "size_bytes": 1337,
+      "sha256": "440db440286f1f61f583d4a3a5994520cea21eec5d4132fb564bdad4ed9d0f5d",
+      "git_blob_sha": "aa5928762f5c612f1db04061e8a387a96abbfcc3"
+    },
+    {
+      "path": "templates/aliases.json",
+      "mode": "100644",
+      "size_bytes": 214,
+      "sha256": "5797dcca975435fc2be8669ccd99b9fb2692f0abc7468e1eb16f3983e236c55e",
+      "git_blob_sha": "a63fae7dec5fe3a3b50bc875a1fa4f08da014997"
+    },
+    {
+      "path": "templates/pathway.json",
+      "mode": "100644",
+      "size_bytes": 1930,
+      "sha256": "33e8aa1c7f8d22da9bf69841d7681080008373c91d2bf9a2ef5ad88580fd5264",
+      "git_blob_sha": "d115a6ad7aff81213c6df4b09d6fd421f9fc14ef"
+    }
+  ],
+  "provenance": {
+    "created_by": "agent",
+    "toolchain": "@paper2arm/playground-cli 0.1.61",
+    "created_at": "2026-12-10T16:21:19Z",
+    "challenge_id": "challenge-83d4f050",
+    "task_id": "challenge-83d4f050",
+    "model": "unknown",
+    "harness": "harbor-lbg",
+    "model_source": "fallback",
+    "harness_source": "detected"
+  }
+}

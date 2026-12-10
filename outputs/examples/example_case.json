@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-example-001",
+  "case_version": "example-fixture",
+  "task": "Example only: draw the stated synthetic branch with five edge types and editable exports.",
+  "output_contract": {
+    "editable_source": "Path to editable diagram source",
+    "exports": "Rendered deliverables",
+    "evidence": "Source-bound claims",
+    "verification": "Checks and results",
+    "sources": "Source inventory",
+    "uncertainty": "Unresolved interpretation",
+    "change_log": "Generation or edit record"
+  },
+  "sources": ["example_source.md"]
+}

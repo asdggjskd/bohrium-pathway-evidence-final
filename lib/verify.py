@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -145,6 +146,46 @@ def verify_layout(graph: dict[str, Any]) -> list[dict[str, Any]]:
     return checks
 
 
+def _marker_bounds(element: ET.Element) -> tuple[float, float, float, float] | None:
+    """Bounds of the generated marker primitives, including their stroke."""
+    tag = element.tag.rsplit("}", 1)[-1]
+    try:
+        if tag == "rect":
+            x, y = float(element.get("x", "nan")), float(element.get("y", "nan"))
+            w, h = float(element.get("width", "nan")), float(element.get("height", "nan"))
+            xl, yt, xr, yb = x, y, x + w, y + h
+        elif tag == "ellipse":
+            cx, cy = float(element.get("cx", "nan")), float(element.get("cy", "nan"))
+            rx, ry = float(element.get("rx", "nan")), float(element.get("ry", "nan"))
+            xl, yt, xr, yb = cx - rx, cy - ry, cx + rx, cy + ry
+        elif tag == "polygon":
+            values = [float(value) for value in re.findall(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", element.get("points", ""))]
+            if len(values) < 4 or len(values) % 2:
+                return None
+            xs, ys = values[0::2], values[1::2]
+            xl, yt, xr, yb = min(xs), min(ys), max(xs), max(ys)
+        else:
+            return None
+        stroke = float(element.get("stroke-width", "0"))
+        bounds = (xl - stroke / 2, yt - stroke / 2, xr + stroke / 2, yb + stroke / 2)
+        return bounds if all(math.isfinite(value) for value in bounds) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _polygon_is_convex(element: ET.Element) -> bool:
+    try:
+        values = [float(value) for value in re.findall(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", element.get("points", ""))]
+        if len(values) < 6 or len(values) % 2 or not all(math.isfinite(value) for value in values):
+            return False
+        points = list(zip(values[0::2], values[1::2]))
+        area = 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+        turns = [(b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) for a, b, c in zip(points, points[1:] + points[:1], points[2:] + points[:2])]
+        return math.isfinite(area) and abs(area) > 1e-9 and not (any(turn > 1e-9 for turn in turns) and any(turn < -1e-9 for turn in turns))
+    except (TypeError, ValueError):
+        return False
+
+
 def verify_svg(svg: Path, graph: dict[str, Any]) -> list[dict[str, Any]]:
     if not svg.is_file() or svg.stat().st_size < 300:
         return [check("editable SVG exists", False, "SVG missing or too small.")]
@@ -182,8 +223,54 @@ def verify_svg(svg: Path, graph: dict[str, Any]) -> list[dict[str, Any]]:
             if label is None or label.get("font-style") != expected:
                 face_errors.append(entity.get("id"))
         checks.append(check("SVG gene/protein font styles match entity kinds", not face_errors, f"Invalid labels={face_errors}"))
+        checks.append(check("SVG element IDs unique", len(ids) == len(set(ids)), f"{len(ids)} addressed elements; {len(ids)-len(set(ids))} duplicate identifiers."))
         legend = by_id.get("legend")
         checks.append(check("legend generated from encoding table", legend is not None and legend.get("data-generated-from") == "legend_encoding.json", "Legend group carries its encoding provenance."))
+        bound_errors = []
+        if legend is not None:
+            try:
+                panel = by_id.get("legend-background")
+                left = float(panel.get("x")) + float(panel.get("stroke-width", "0")) / 2 + 8
+                right = left + float(panel.get("width")) - float(panel.get("stroke-width", "0")) - 16
+                top = float(panel.get("y")) + float(panel.get("stroke-width", "0")) / 2 + 8
+                bottom = top + float(panel.get("height")) - float(panel.get("stroke-width", "0")) - 16
+                if not all(math.isfinite(value) for value in (left, right, top, bottom)):
+                    bound_errors.append({"legend_panel": "Invalid bounds"})
+            except (AttributeError, TypeError, ValueError):
+                bound_errors.append({"legend_panel": "Missing or nonnumeric bounds"})
+                left = right = top = bottom = 0
+            for symbol in legend.iter():
+                if not symbol.get("data-legend-symbol-for"):
+                    continue
+                bounds = _marker_bounds(symbol)
+                if bounds is None or bounds[0] < left or bounds[1] < top or bounds[2] > right or bounds[3] > bottom:
+                    bound_errors.append({"symbol": symbol.get("id"), "bounds": bounds})
+        checks.append(check("legend symbols stay inside panel bounds", not bound_errors, f"Geometric bounds, including stroke, require 8 SVG units of panel padding. Invalid={bound_errors}"))
+        nonconvex = [item.get("id") for item in legend.iter() if item.get("data-legend-symbol-for") and item.tag.rsplit("}", 1)[-1] == "polygon" and not _polygon_is_convex(item)] if legend is not None else []
+        checks.append(check("legend polygon symbols are convex and nondegenerate", not nonconvex, f"Polygon area and turn signs are checked; no fixed-size inset may fold a small legend hexagon. Invalid={nonconvex}"))
+        shape_errors = []
+        entity_shapes = graph.get("legend_encoding", {}).get("entity_shapes", {})
+        for entity in graph.get("entities", []):
+            kind = entity.get("kind")
+            expected = entity_shapes.get(kind, {}).get("shape")
+            mark = by_id.get(f"shape-{entity.get('id')}")
+            symbol = next((item for item in legend.iter() if item.get("data-legend-symbol-for") == str(kind)), None) if legend is not None else None
+            if mark is None or symbol is None or mark.get("data-shape") != expected or symbol.get("data-shape") != expected:
+                shape_errors.append({"entity": entity.get("id"), "kind": kind, "expected_shape": expected})
+        checks.append(check("actual entity and legend shapes match encoding", not shape_errors,
+                            "The same source-bound shape generator supplies node marks and legend symbols; data-shape is checked against the encoding table." if not shape_errors else f"Mismatches={shape_errors}"))
+        transport = graph.get("legend_encoding", {}).get("edge_styles", {}).get("transport", {})
+        dash_errors = []
+        if transport.get("dash") and "transport" in {edge.get("kind") for edge in graph.get("edges", [])}:
+            transport_paths = [element for element in root.iter()
+                               if element.get("data-kind") == "transport" and element.get("id", "").startswith("edge-")]
+            if not transport_paths:
+                dash_errors.append("No native dashed transport edge was found in the editable SVG")
+            for element in transport_paths:
+                if element.get("stroke-dasharray") != str(transport["dash"]):
+                    dash_errors.append(element.get("id"))
+        checks.append(check("native SVG transport dashing matches encoding", not dash_errors,
+                            "Declared dashed transport strokes remain editable in SVG; PDF fallback geometry is recorded in export_report.json." if not dash_errors else f"Invalid or missing transport dashes={dash_errors}"))
     return checks
 
 

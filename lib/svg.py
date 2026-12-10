@@ -311,14 +311,17 @@ def _node_shape(entity: dict[str, Any], encoding: dict[str, Any], fill: str) -> 
     x, y, w, h = entity["x"], entity["y"], entity["width"], entity["height"]
     kind = entity.get("kind")
     shape = encoding["entity_shapes"].get(kind, {}).get("shape", "rounded_rectangle")
-    common = f'id="shape-{_esc(entity["id"])}" fill="{_esc(fill)}" stroke="#263746" stroke-width="1.8"'
+    common = f'id="shape-{_esc(entity["id"])}" data-shape="{_esc(shape)}" fill="{_esc(fill)}" stroke="#263746" stroke-width="1.8"'
+    if entity.get("legend_symbol_for"):
+        common += f' data-legend-symbol-for="{_esc(entity["legend_symbol_for"])}"'
     parts = []
     if shape == "parallelogram":
         skew = min(22, w * 0.15)
         points = f"{_num(x-w/2+skew)},{_num(y-h/2)} {_num(x+w/2)},{_num(y-h/2)} {_num(x+w/2-skew)},{_num(y+h/2)} {_num(x-w/2)},{_num(y+h/2)}"
         parts.append(f'<polygon {common} points="{points}"/>')
     elif shape == "hexagon":
-        points = f"{_num(x-w/2+24)},{_num(y-h/2)} {_num(x+w/2-24)},{_num(y-h/2)} {_num(x+w/2)},{_num(y)} {_num(x+w/2-24)},{_num(y+h/2)} {_num(x-w/2+24)},{_num(y+h/2)} {_num(x-w/2)},{_num(y)}"
+        inset = min(24, w * 0.22)
+        points = f"{_num(x-w/2+inset)},{_num(y-h/2)} {_num(x+w/2-inset)},{_num(y-h/2)} {_num(x+w/2)},{_num(y)} {_num(x+w/2-inset)},{_num(y+h/2)} {_num(x-w/2+inset)},{_num(y+h/2)} {_num(x-w/2)},{_num(y)}"
         parts.append(f'<polygon {common} points="{points}"/>')
     elif shape == "ellipse":
         parts.append(f'<ellipse {common} cx="{_num(x)}" cy="{_num(y)}" rx="{_num(w/2)}" ry="{_num(h/2)}"/>')
@@ -339,14 +342,23 @@ def _legend(graph: dict[str, Any], geom: dict[str, Any], fills: dict[str, str], 
     parts = [f'<g id="legend" data-generated-from="legend_encoding.json" font-family="{_esc(family)}, Arial, sans-serif">', f'<rect id="legend-background" x="{_num(x0)}" y="{_num(y0)}" width="{_num(total_width)}" height="238" rx="14" fill="#ffffff" stroke="#aebbc5" stroke-width="1.2"/>']
     parts.append(f'<text id="legend-title" x="{_num(x0+18)}" y="{_num(y0+27)}" font-size="20" font-weight="700" fill="#17212b">Legend (generated from encoding table)</text>')
     kinds = list(dict.fromkeys(item.get("kind") for item in graph.get("entities", [])))
+    source_ids = {str(item.get("id")) for item in graph.get("entities", [])}
     edges = list(dict.fromkeys(item.get("kind") for item in graph.get("edges", []) if item.get("kind") in ALLOWED_EDGES))
     parts.append(f'<text x="{_num(x0+18)}" y="{_num(y0+54)}" font-size="15" font-weight="700" fill="#435363">Entity class → shape; gene label → italic</text>')
     for index, kind in enumerate(kinds):
         y = y0 + 80 + index * 22
-        shape = encoding["entity_shapes"].get(kind, {})
-        symbol = "◆" if shape.get("shape") == "parallelogram" else ("⬡" if shape.get("shape") == "hexagon" else ("●" if shape.get("shape") == "ellipse" else ("■" if shape.get("shape") == "rectangle" else "▢")))
+        # Reuse the actual node primitive. A separate Unicode glyph can disagree with
+        # the shape field, as a diamond does with the declared gene parallelogram.
+        marker_id = f"legend-symbol-{kind}"
+        suffix = 1
+        while marker_id in source_ids:
+            marker_id = f"legend-symbol-{kind}-internal-{suffix}"
+            suffix += 1
+        marker = {"id": marker_id, "kind": kind, "x": x0 + 28, "y": y - 5,
+                  "width": 28, "height": 16, "legend_symbol_for": kind}
+        parts.append(_node_shape(marker, encoding, "#17212b"))
         font_style = "italic" if kind == "gene" else "normal"
-        parts.append(f'<text id="legend-entity-{_esc(kind)}" x="{_num(x0+24)}" y="{_num(y)}" font-size="16" fill="#17212b"><tspan font-style="{font_style}">{symbol}</tspan><tspan dx="10">{_esc(kind)}</tspan></text>')
+        parts.append(f'<text id="legend-entity-{_esc(kind)}" x="{_num(x0+48)}" y="{_num(y)}" font-size="16" font-style="{font_style}" fill="#17212b">{_esc(kind)}</text>')
     right_x = x0 + half
     parts.append(f'<text x="{_num(right_x)}" y="{_num(y0+54)}" font-size="15" font-weight="700" fill="#435363">Interaction kind → line and terminal</text>')
     for index, kind in enumerate(edges):

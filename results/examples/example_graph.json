@@ -1,0 +1,46 @@
+{
+  "case_id": "synthetic-example-001",
+  "title": "Synthetic source-bound pathway fixture (example)",
+  "mode": "create",
+  "language": "en",
+  "canvas": {"width": 1440, "height": 1100, "background": "#ffffff"},
+  "zones": [
+    {"id": "extracellular", "label": "Extracellular", "role": "extracellular", "height": 160},
+    {"id": "membrane", "label": "Plasma membrane", "role": "membrane", "height": 74},
+    {"id": "cytoplasm", "label": "Cytoplasm", "role": "cytoplasm", "height": 340},
+    {"id": "nucleus", "label": "Nucleus", "role": "nucleus", "height": 240}
+  ],
+  "entities": [
+    {"id": "egf", "name": "EGF", "kind": "protein", "compartment": "extracellular", "evidence": [{"source": "example_source.md", "field": "line 4", "quote": "EGF binds EGFR at the plasma membrane."}]},
+    {"id": "egfr", "name": "EGFR", "kind": "protein", "compartment": "membrane", "transmembrane": true, "evidence": [{"source": "example_source.md", "field": "line 4", "quote": "EGF binds EGFR at the plasma membrane."}]},
+    {"id": "ras", "name": "RAS", "kind": "protein", "compartment": "cytoplasm", "evidence": [{"source": "example_source.md", "field": "line 5", "quote": "EGFR activates RAS downstream of receptor engagement."}]},
+    {"id": "raf", "name": "RAF", "kind": "protein", "compartment": "cytoplasm", "evidence": [{"source": "example_source.md", "field": "line 6", "quote": "RAS activates RAF in the cytoplasm."}]},
+    {"id": "mek", "name": "MEK", "kind": "protein", "compartment": "cytoplasm", "evidence": [{"source": "example_source.md", "field": "line 7", "quote": "RAF phosphorylates MEK."}]},
+    {"id": "erk_c", "name": "Cytoplasmic ERK", "kind": "protein", "compartment": "cytoplasm", "evidence": [{"source": "example_source.md", "field": "line 8", "quote": "MEK phosphorylates cytoplasmic ERK."}]},
+    {"id": "erk_n", "name": "Nuclear ERK", "kind": "protein", "compartment": "nucleus", "evidence": [{"source": "example_source.md", "field": "line 10", "quote": "ERK translocates from the cytoplasm to the nucleus."}]},
+    {"id": "myc_gene", "name": "MYC", "kind": "gene", "compartment": "nucleus", "evidence": [{"source": "example_source.md", "field": "line 12", "quote": "MYC transcription is represented by an italic MYC gene label."}]}
+  ],
+  "edges": [
+    {"id": "e-bind", "src": "egf", "dst": "egfr", "kind": "bind", "evidence": [{"source": "example_source.md", "field": "line 4", "quote": "EGF binds EGFR at the plasma membrane."}]},
+    {"id": "e-ras", "src": "egfr", "dst": "ras", "kind": "activate", "evidence": [{"source": "example_source.md", "field": "line 5", "quote": "EGFR activates RAS downstream of receptor engagement."}]},
+    {"id": "e-raf", "src": "ras", "dst": "raf", "kind": "activate", "evidence": [{"source": "example_source.md", "field": "line 6", "quote": "RAS activates RAF in the cytoplasm."}]},
+    {"id": "e-mek", "src": "raf", "dst": "mek", "kind": "modify", "label": "phosphorylation", "evidence": [{"source": "example_source.md", "field": "line 7", "quote": "RAF phosphorylates MEK."}]},
+    {"id": "e-erk", "src": "mek", "dst": "erk_c", "kind": "modify", "label": "phosphorylation", "evidence": [{"source": "example_source.md", "field": "line 8", "quote": "MEK phosphorylates cytoplasmic ERK."}]},
+    {"id": "e-inhibit", "src": "erk_c", "dst": "raf", "kind": "inhibit", "feedback": true, "evidence": [{"source": "example_source.md", "field": "line 9", "quote": "Cytoplasmic ERK inhibits RAF by negative feedback."}]},
+    {"id": "e-transport", "src": "erk_c", "dst": "erk_n", "kind": "transport", "evidence": [{"source": "example_source.md", "field": "line 10", "quote": "ERK translocates from the cytoplasm to the nucleus."}]},
+    {"id": "e-myc", "src": "erk_n", "dst": "myc_gene", "kind": "activate", "label": "transcription", "evidence": [{"source": "example_source.md", "field": "line 11", "quote": "Nuclear ERK activates MYC transcription."}]}
+  ],
+  "aliases": {},
+  "legend_encoding": {
+    "channels": [
+      {"visual_channel": "node.shape_and_font", "data_field": "entities[].kind", "encoding": "template entity_shapes", "label": "Entity class"},
+      {"visual_channel": "edge.stroke_dash_and_terminal", "data_field": "edges[].kind", "encoding": "template edge_styles", "label": "Interaction type"},
+      {"visual_channel": "node.fill", "data_field": "entities[].expression", "encoding": {"missing": "constant_neutral", "reason": "No expression data in this fixture"}, "label": "Expression"},
+      {"visual_channel": "edge.stroke_width", "data_field": "edges[].evidence_strength", "encoding": {"missing": "kind_default", "reason": "No evidence-strength values in this fixture"}, "label": "Evidence strength"}
+    ],
+    "notes": ["Synthetic fixture; all labels and relations come from example_source.md."]
+  },
+  "contract_values": {},
+  "uncertainty": [{"item": "scope", "reason": "This pedagogical fixture tests five interaction encodings and is not a biological reference diagram or formal case result."}],
+  "change_log": [{"file": "figure.svg", "change": "Generated from graph.json", "reason": "Synthetic interface validation"}]
+}

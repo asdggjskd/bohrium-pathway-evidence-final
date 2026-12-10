@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence-bound biological graph",
+  "type": "object",
+  "required": ["entities", "edges", "zones", "legend_encoding"],
+  "properties": {
+    "case_id": {"type": ["string", "number"]},
+    "title": {"type": "string"},
+    "mode": {"enum": ["create", "edit"]},
+    "language": {"type": "string"},
+    "canvas": {
+      "type": "object",
+      "properties": {
+        "width": {"type": "number", "exclusiveMinimum": 400},
+        "height": {"type": "number", "exclusiveMinimum": 400},
+        "background": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "base_svg": {"type": "string"},
+    "entities": {"type": "array", "items": {"$ref": "#/$defs/entity"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "zones": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/zone"}},
+    "aliases": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+    "legend_encoding": {"$ref": "#/$defs/encoding"},
+    "edits": {"type": "array", "items": {"$ref": "#/$defs/edit"}},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "sources": {"type": "array", "items": {"type": ["object", "string"]}},
+    "contract_values": {"type": "object"},
+    "uncertainty": {"type": "array", "items": {"type": ["object", "string"]}},
+    "change_log": {"type": "array", "items": {"type": ["object", "string"]}},
+    "layout": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["quote"],
+      "properties": {
+        "source": {"type": ["string", "number"]},
+        "page": {"type": ["integer", "string"], "minimum": 1},
+        "row": {"type": ["integer", "string"]},
+        "field": {"type": "string"},
+        "quote": {"type": "string", "minLength": 1},
+        "claim": {"type": "string"},
+        "version": {"type": ["string", "number"]}
+      },
+      "anyOf": [{"required": ["source"]}, {"required": ["page"]}, {"required": ["row"]}, {"required": ["field"]}],
+      "additionalProperties": true
+    },
+    "entity": {
+      "type": "object",
+      "required": ["id", "name", "kind", "compartment"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["gene", "protein", "complex", "cell", "compartment"]},
+        "compartment": {"type": "string"},
+        "transmembrane": {"type": "boolean"},
+        "species_prefix": {"type": "string"},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "expression": {"type": ["number", "string", "null"]},
+        "evidence_strength": {"type": ["number", "string", "null"]},
+        "size_value": {"type": ["number", "string", "null"]},
+        "x": {"type": "number"}, "y": {"type": "number"},
+        "width": {"type": "number", "exclusiveMinimum": 20},
+        "height": {"type": "number", "exclusiveMinimum": 20},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+      },
+      "additionalProperties": true
+    },
+    "edge": {
+      "type": "object",
+      "required": ["src", "dst", "kind"],
+      "properties": {
+        "id": {"type": "string"},
+        "src": {"type": "string"},
+        "dst": {"type": "string"},
+        "kind": {"enum": ["activate", "inhibit", "bind", "modify", "transport"]},
+        "label": {"type": "string"},
+        "evidence_strength": {"type": ["number", "string", "null"]},
+        "feedback": {"type": "boolean"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+      },
+      "additionalProperties": true
+    },
+    "zone": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": {"type": "string"},
+        "label": {"type": "string"},
+        "role": {"enum": ["extracellular", "membrane", "cytoplasm", "nucleus", "custom"]},
+        "height": {"type": "number", "exclusiveMinimum": 30}
+      },
+      "additionalProperties": true
+    },
+    "encoding": {
+      "type": "object",
+      "required": ["channels"],
+      "properties": {
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["visual_channel", "data_field", "encoding"],
+            "properties": {
+              "visual_channel": {"type": "string"},
+              "data_field": {"type": "string"},
+              "encoding": {"type": ["object", "string", "array"]},
+              "label": {"type": "string"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "entity_shapes": {"type": "object"},
+        "edge_styles": {"type": "object"},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "edit": {
+      "type": "object",
+      "required": ["target_id", "operation", "value", "reason"],
+      "properties": {
+        "target_id": {"type": "string"},
+        "operation": {"enum": ["text", "attribute", "remove"]},
+        "attribute": {"type": "string"},
+        "value": {"type": ["string", "number", "null"]},
+        "reason": {"type": "string"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

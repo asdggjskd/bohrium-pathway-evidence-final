@@ -1,0 +1,4 @@
+{
+  "policy": "Preserve source spelling. Record only aliases explicitly supplied by the case or verified by the scientific Agent; never infer gene/protein equivalence from capitalization alone.",
+  "aliases": {}
+}

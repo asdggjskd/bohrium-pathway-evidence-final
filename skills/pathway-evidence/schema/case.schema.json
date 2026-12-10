@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Permissive runtime case envelope",
+  "type": "object",
+  "properties": {
+    "case_id": {"type": ["string", "number"]},
+    "id": {"type": ["string", "number"]},
+    "output_contract": {"type": ["object", "array", "string"]},
+    "contract": {"type": ["object", "array", "string"]},
+    "contracts": {"type": ["object", "array", "string"]},
+    "spec": {"type": ["object", "array", "string"]},
+    "task": {"type": ["string", "object"]},
+    "task_md": {"type": "string"},
+    "sources": {"type": ["array", "object", "string"]},
+    "graph": {"$ref": "graph.schema.json"}
+  },
+  "anyOf": [
+    {"required": ["case_id"]},
+    {"required": ["id"]}
+  ],
+  "additionalProperties": true
+}
