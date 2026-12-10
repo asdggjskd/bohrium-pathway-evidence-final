@@ -152,12 +152,15 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
 def apply_output_contract(result: dict[str, Any], raw_contract: Any, graph: dict[str, Any]) -> list[dict[str, Any]]:
     names, required, _ = contract_fields(raw_contract)
     explicit = graph.get("contract_values") if isinstance(graph.get("contract_values"), dict) else {}
+    # Direct entity/edge arrays need the graph only in the mapping context, not as a duplicate result root field.
+    contract_context = dict(result)
+    contract_context["graph"] = graph
     unresolved: list[dict[str, Any]] = []
     for key in names:
         if key in explicit and explicit[key] not in (None, ""):
             value = copy.deepcopy(explicit[key])
         else:
-            value = auto_contract_value(key, raw_contract.get(key) if isinstance(raw_contract, dict) else None, result)
+            value = auto_contract_value(key, raw_contract.get(key) if isinstance(raw_contract, dict) else None, contract_context)
         result[key] = value
         if key in required and isinstance(value, dict) and set(value) == {"missing_information"}:
             record = value["missing_information"]
