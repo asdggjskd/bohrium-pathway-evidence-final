@@ -29,6 +29,17 @@ from caseio import (  # noqa: E402
     read_json,
     resolve_source_docs,
 )
+from contracts import (  # noqa: E402
+    ENVELOPE_TYPES,
+    field_spec,
+    incompatible_scalar_path_spec,
+    path_intent,
+    realize_aliases,
+    requested_aliases,
+    requested_role,
+    resolve_generated_path,
+    verify_declared_paths,
+)
 from evidence import build_evidence_table, claim_coverage, verify_evidence  # noqa: E402
 from export import export_figure  # noqa: E402
 from fonts import probe_environment, select_font  # noqa: E402
@@ -111,6 +122,26 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
     evidence = context["evidence"]
     all_files = [name for name in (artifact.get("editable_source"), *(artifact.get("exports") or [])) if name]
     all_files += ["entities.json", "edges.json", "legend_encoding.json", "sources.json", "verification.json"]
+    out_dir = Path(context.get("output_directory") or ".")
+    file_name, file_role, _ = resolve_generated_path(key, spec, context, out_dir)
+    if path_intent(key, spec):
+        if key in ENVELOPE_TYPES:
+            sidecar = {"evidence": "evidence.json", "sources": "sources.json", "verification": "verification.json", "artifact": None, "parse": None}[key]
+            detail = f"Field {key!r} asks for a file path, but the fixed result envelope requires an {ENVELOPE_TYPES[key]}. The envelope value is retained rather than mislabeled as a file path."
+            if sidecar:
+                detail += f" The corresponding generated sidecar is {sidecar} when available."
+            return {"contract_conflict": {"reason": detail, "available_artifact": sidecar}}
+        if file_name:
+            return file_name
+        if file_role == "schema_conflict":
+            return missing_value(key, "The structured path declaration conflicts with the declared scalar type; no file path was silently reinterpreted.")
+        if file_role == "provenance":
+            return missing_value(key, "No existing generated artifact establishes a generic provenance-file claim. An explicit real file may be supplied through graph.contract_values; an evidence list is not substituted for a file path.")
+        if file_role:
+            return missing_value(key, f"The resolved {file_role} artifact was not produced; see the actual verification/export records.")
+        return missing_value(key, "This field declares a file/path output, but its filename or role does not identify a real generated artifact unambiguously. No in-memory collection or input file was substituted.")
+    if requested_role(key, spec) in {"svg", "pdf", "png"} and incompatible_scalar_path_spec(spec):
+        return missing_value(key, "The declared field type is incompatible with the legacy path mapping; provide the requested non-path scalar explicitly through graph.contract_values.")
     if norm in {"caseid", "inputid", "exampleid"}:
         return context["case_id"]
     if norm in {"status", "casestatus", "runstatus", "completionstatus"}:
@@ -140,7 +171,8 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
     if "entit" in norm or norm in {"nodes", "nodelist"}:
         return context["graph"].get("entities", [])
     if "legend" in norm or "encoding" in norm:
-        return "legend_encoding.json" if _descriptor_indicates_path(spec) else context["graph"].get("legend_encoding", {})
+        # path_intent has already handled file requests, including explicit negation.
+        return copy.deepcopy(context["graph"].get("legend_encoding", {}))
     if "edge" in norm or "relation" in norm or "interaction" in norm:
         return context["graph"].get("edges", [])
     if norm in {"result", "mainresult", "summary", "tasksummary", "message", "finalresponse"}:
@@ -150,18 +182,36 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
     return missing_value(key, "No deterministic contract mapping exists; provide this field explicitly in graph.contract_values using the original case materials.")
 
 
-def apply_output_contract(result: dict[str, Any], raw_contract: Any, graph: dict[str, Any]) -> list[dict[str, Any]]:
+def apply_output_contract(result: dict[str, Any], raw_contract: Any, graph: dict[str, Any], requested_file_names: dict[str, str] | None = None, output_directory: Path | None = None) -> list[dict[str, Any]]:
     names, required, _ = contract_fields(raw_contract)
+    requested_file_names = requested_file_names or {}
     explicit = graph.get("contract_values") if isinstance(graph.get("contract_values"), dict) else {}
-    # Direct entity/edge arrays need the graph only in the mapping context, not as a duplicate result root field.
+    # Pass the complete per-field specification, including wrapped and list contracts.
     contract_context = dict(result)
     contract_context["graph"] = graph
+    contract_context["requested_file_names"] = requested_file_names or {}
+    contract_context["output_directory"] = output_directory or Path(result.get("output_root") or ".")
     unresolved: list[dict[str, Any]] = []
     for key in names:
-        if key in explicit and explicit[key] not in (None, ""):
+        if key in requested_file_names:
+            # The raw case's structured filename is authoritative for that field.
+            # graph.contract_values can supply an exact matching artifact instead of an alias copy.
+            value = requested_file_names[key]
+        elif key in explicit and explicit[key] not in (None, ""):
             value = copy.deepcopy(explicit[key])
         else:
-            value = auto_contract_value(key, raw_contract.get(key) if isinstance(raw_contract, dict) else None, contract_context)
+            value = auto_contract_value(key, field_spec(raw_contract, key), contract_context)
+        if isinstance(value, dict) and set(value) == {"contract_conflict"}:
+            detail = dict(value["contract_conflict"])
+            detail["field"] = key
+            detail["envelope_type"] = ENVELOPE_TYPES[key]
+            detail["requested_value"] = field_spec(raw_contract, key)
+            current_conflicts = result.setdefault("contract_conflicts", [])
+            if not any(isinstance(item, dict) and item.get("field") == key for item in current_conflicts):
+                current_conflicts.append(detail)
+            value = copy.deepcopy(contract_context.get(key))
+            if value is None:
+                value = missing_value(key, f"The required canonical {ENVELOPE_TYPES[key]} envelope value is unavailable; the declared file path cannot replace it.")
         result[key] = value
         if key in required and isinstance(value, dict) and set(value) == {"missing_information"}:
             record = value["missing_information"]
@@ -404,23 +454,96 @@ def main() -> int:
             f"editable_source={result['artifact'].get('editable_source')}; exports={result['artifact'].get('exports')}; "
             f"failed_checks={sum(1 for item in checks if item.get('result') == 'fail')}."
         )
-        contract_missing = apply_output_contract(result, raw_contract, graph)
+        # Sidecars must exist before their paths and byte-identical contract aliases are checked.
+        result["verification"] = list(checks)
+        write_json(out_dir / "verification.json", verification_report(checks, case_id))
+        write_json(out_dir / "change_log.json", result["change_log"])
+        alias_context = dict(result)
+        alias_context["graph"] = graph
+        alias_plan = requested_aliases(raw_contract, out_dir, alias_context)
+        requested_file_names = alias_plan.get("overrides", {})
+        contract_missing = apply_output_contract(result, raw_contract, graph, requested_file_names, out_dir)
         existing_missing = {(item.get("field"), item.get("reason")) for item in result["missing_information"] if isinstance(item, dict)}
         for item in contract_missing:
             marker = (item.get("field"), item.get("reason"))
             if marker not in existing_missing:
                 result["missing_information"].append(item)
-        if contract_missing:
-            result["case_status"] = result["status"] = "blocked"
-        # Missing facts are blockers; failed validation makes an attempted case incomplete.
-        elif not base_blocked and result["case_status"] == "blocked":
-            result["case_status"] = result["status"] = "incomplete"
-        sync_contract_status(result, raw_contract)
+        alias_records, alias_checks = realize_aliases(alias_plan, out_dir)
+        checks.extend(alias_checks)
+        checks.extend(verify_declared_paths(raw_contract, result, out_dir))
+
+        def finish_contract_status() -> None:
+            result["verification"] = list(checks)
+            if contract_missing:
+                blocked = True
+            else:
+                blocked = base_blocked
+            combined = combine_status(checks, [], blocked)
+            # Missing facts are blockers; attempted but invalid artifact delivery is incomplete.
+            if not blocked and combined == "blocked":
+                combined = "incomplete"
+            result["case_status"] = result["status"] = "blocked" if contract_missing else combined
+            result["summary"] = (
+                f"{result['case_status']}: {len(graph.get('entities', []))} entities, {len(graph.get('edges', []))} relations; "
+                f"editable_source={result['artifact'].get('editable_source')}; exports={result['artifact'].get('exports')}; "
+                f"failed_checks={sum(1 for item in checks if item.get('result') == 'fail')}."
+            )
+            sync_contract_status(result, raw_contract)
+
+        finish_contract_status()
         write_json(out_dir / "verification.json", verification_report(checks, case_id))
-        write_json(out_dir / "change_log.json", result["change_log"])
-        write_json(out_dir / "result.json", result)
+        # Refresh aliases of files whose verification content was finalized above.
+        alias_records, refreshed_alias_checks = realize_aliases(alias_plan, out_dir)
+        if refreshed_alias_checks != alias_checks:
+            previous_checks_by_name = {str(item.get("check", "")): index for index, item in enumerate(checks)}
+            for refreshed in refreshed_alias_checks:
+                previous_index = previous_checks_by_name.get(str(refreshed.get("check", "")))
+                if previous_index is not None:
+                    checks[previous_index] = refreshed
+                else:
+                    checks.append(refreshed)
+            alias_checks = refreshed_alias_checks
+            finish_contract_status()
+            write_json(out_dir / "verification.json", verification_report(checks, case_id))
+        compact_aliases = [
+            {"field": item["field"], "role": item["role"], "source": item["source"], "path": item["path"]}
+            for item in alias_records
+        ]
+        if compact_aliases:
+            result["artifact_aliases"] = compact_aliases
+        if alias_plan.get("requests") or alias_plan.get("errors"):
+            occupied_names = {Path(str(value)).name.casefold() for value in requested_file_names.values()}
+            occupied_names.update(Path(str(value)).name.casefold() for value in graph.get("contract_values", {}).values() if value not in (None, ""))
+            manifest_name = "artifact_aliases.json"
+            manifest_number = 2
+            while manifest_name.casefold() in occupied_names:
+                manifest_name = f"artifact_alias_manifest-{manifest_number}.json"
+                manifest_number += 1
+            result["artifact_alias_manifest"] = manifest_name
         result["runtime_seconds"] = round(time.monotonic() - started, 3)
         write_json(out_dir / "result.json", result)
+        # An explicit result.json alias must contain the final root object, not an
+        # earlier draft. Re-copy all aliases so rolled-back I/O failures cannot be
+        # presented as successful complete deliveries.
+        alias_records, final_alias_checks = realize_aliases(alias_plan, out_dir)
+        if final_alias_checks != alias_checks:
+            previous_checks_by_name = {str(item.get("check", "")): index for index, item in enumerate(checks)}
+            for refreshed in final_alias_checks:
+                previous_index = previous_checks_by_name.get(str(refreshed.get("check", "")))
+                if previous_index is not None:
+                    checks[previous_index] = refreshed
+                else:
+                    checks.append(refreshed)
+            finish_contract_status()
+            write_json(out_dir / "verification.json", verification_report(checks, case_id))
+            write_json(out_dir / "result.json", result)
+        if alias_plan.get("requests") or alias_plan.get("errors"):
+            write_json(out_dir / result["artifact_alias_manifest"], {
+                "scope": "Explicit structured output filenames; byte-identical copies of verified generated artifacts.",
+                "requests": [{"field": item["field"], "role": item["role"], "source": item["source"], "path": item["value"]} for item in alias_plan.get("requests", [])],
+                "errors": alias_plan.get("errors", []),
+                "written_artifacts": alias_records,
+            })
         return 0
     except Exception as exc:
         traceback.print_exc()
