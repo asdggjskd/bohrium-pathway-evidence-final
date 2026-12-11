@@ -27,6 +27,7 @@ from caseio import (  # noqa: E402
     draft_from_case,
     raw_output_contract,
     read_json,
+    resolve_source_docs,
 )
 from evidence import build_evidence_table, claim_coverage, verify_evidence  # noqa: E402
 from export import export_figure  # noqa: E402
@@ -296,20 +297,49 @@ def main() -> int:
         apply_output_contract(result, raw_contract, graph)
         write_json(out_dir / "result.json", result)
         docs = discover_sources(case_path, case, graph.get("sources"))
-        source_records = [doc.record() for doc in docs]
         supplied_sources = graph.get("sources") if isinstance(graph.get("sources"), list) else []
+        metadata_values: dict[int, dict[str, dict[str, Any]]] = {}
+        source_checks: list[dict[str, Any]] = []
+
+        def metadata_failure(identifier: Any, detail: str) -> None:
+            check_name = f"source metadata identity: {identifier}"
+            source_checks.append({"check": check_name, "result": "fail", "detail": detail})
+            result["uncertainty"].append({"item": f"source metadata:{identifier}", "reason": detail})
+
         for supplied in supplied_sources:
             if not isinstance(supplied, dict):
+                # Plain string sources retain their original discovery behavior.
                 continue
             identifier = next((supplied.get(key) for key in ("path", "file", "file_path", "name", "filename", "source") if supplied.get(key)), None)
-            for record in source_records:
-                candidates = {record.get("name"), record.get("path")}
-                candidates = {Path(str(item)).name for item in candidates if item} | {str(item) for item in candidates if item}
-                if identifier and str(identifier) in candidates:
-                    # Match metadata by source identity; list order must never move a version to another file.
-                    for key in ("version", "doi", "citation", "accession", "role"):
-                        if key in supplied:
-                            record[key] = supplied[key]
+            if not identifier:
+                continue
+            matches, resolution_error = resolve_source_docs(docs, identifier)
+            if resolution_error or len(matches) != 1:
+                metadata_failure(identifier, resolution_error or f"Source metadata reference {identifier!r} did not resolve to one document; no metadata was assigned.")
+                continue
+            matched = matches[0]
+            source_checks.append({
+                "check": f"source metadata identity: {identifier}",
+                "result": "pass",
+                "detail": f"Metadata resolved only to {matched.name} through declared/actual path or unique basename/stem compatibility.",
+            })
+            for key in ("version", "doi", "citation", "accession", "role"):
+                if key in supplied:
+                    canonical = json.dumps(supplied[key], ensure_ascii=False, sort_keys=True, default=str)
+                    metadata_values.setdefault(id(matched), {}).setdefault(key, {})[canonical] = supplied[key]
+
+        source_records: list[dict[str, Any]] = []
+        for doc in docs:
+            record = doc.record()
+            for key, values in metadata_values.get(id(doc), {}).items():
+                if len(values) == 1:
+                    record[key] = next(iter(values.values()))
+                else:
+                    metadata_failure(
+                        next(iter(doc.declared_refs), doc.name),
+                        f"Conflicting {key} metadata values were supplied for {doc.name}; none was assigned and list order was not used to choose one.",
+                    )
+            source_records.append(record)
         result["sources"] = source_records
         write_json(out_dir / "source_index.json", source_records)
         write_json(out_dir / "sources.json", source_records)
@@ -329,6 +359,7 @@ def main() -> int:
             uncertainty.append({"item": "case_id", "reason": f"Graph case_id={graph.get('case_id')} differs from case case_id={case_id}."})
         checks = verify_graph(graph)
         checks.append({"check": "graph/case identity consistent", "result": "pass" if graph.get("case_id") in (None, case_id) else "fail", "detail": f"case_id={case_id}; graph.case_id={graph.get('case_id')}"})
+        checks.extend(source_checks)
         checks.extend(claim_coverage(graph))
         checks.extend(verify_evidence(evidence_table, docs))
         fig_path = out_dir / "figure.svg"

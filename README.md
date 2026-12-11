@@ -1,42 +1,46 @@
 # pathway-evidence：可追溯生物机制与通路图 Skill
 
-本仓库保存 challenge-83d4f050 的本轮作品源码。`pathway-v10-fidelity` 标签冻结本次快照。公开入口为 [outputs/SKILL.md](outputs/SKILL.md)，方法与限制见 [outputs/METHOD.md](outputs/METHOD.md)。
+本仓库保存 challenge-83d4f050 的本轮作品。`pathway-v11-locators` 标签冻结本次快照。公开入口为 [outputs/SKILL.md](outputs/SKILL.md)，运行方法与范围限制见 [outputs/METHOD.md](outputs/METHOD.md)。
 
-## 公开内容与提交包的对应关系
+## 公开快照与提交包
 
-本次快照从提交 ZIP 的 `outputs/` 目录逐文件读取 21 个文本资源，并在仓库根目录、`outputs/`、`results/`、`skills/pathway-evidence/` 中提供相同字节的副本。另有本说明及 [publication.json](publication.json)，其中记录资源大小、SHA-256、Git blob 标识和实际 CLI 构建元数据。
+本快照从提交 ZIP 的 `outputs/` 目录逐文件读取 21 个文本资源，并在仓库根目录、`outputs/`、`results/`、`skills/pathway-evidence/` 中提供相同字节的副本。另有本说明及 [publication.json](publication.json)，其中记录资源大小、SHA-256、Git blob 标识和实际 CLI 构建元数据。
 
 提交 ZIP 的 SHA-256：
 
 ```text
-67bb4a680f58d92625889fe10e1acb3172224a2cb26d8d7fac567d13f990c617
+61f0287a3e5ae60503b09af96ab4259ff549abdf8b019cb14eb7ee117368d90a
 ```
 
-包内 `GITHUB_URL.txt` 指向这一标签，第二行指定 `outputs/SKILL.md`。公开载荷不包含开发日志、原生模型对话或凭据文件。构建元数据不是正式评分结果，也不代表已获得 GitHub 附加分。
+包内 `GITHUB_URL.txt` 指向该标签，第二行指定 `outputs/SKILL.md`。公开载荷不包含开发日志、原生模型对话或凭据文件。本次 CLI 构建记录为 `model=unknown`、`model_source=fallback`、`harness=harbor-lbg`、`harness_source=fallback`；这些字段不是模型身份推断、正式评分或附加分授予证明。
 
-## 功能与本轮修订
+## 功能
 
-- 根据任务提供的科学材料形成可追溯的实体、关系、图例和图文输出；保留原始标识、引文、来源定位及不确定性。
-- 表达显式并行支路、反馈、修饰和跨区室中间状态；不自动猜测实体类别或机制方向。
-- 输出分层原生 SVG、真实 PDF/PNG、实体表、关系表、编码表、证据、来源版本和修改记录。
-- 源 SVG 文本编辑只能指向已存在的唯一 `text`/`tspan`，或恰好包含一个可编辑 `text` 后代的组。替换选定文本域的实际内容，保留注释、无关图元和来源文件；无文本、多个候选文本和 `null` 替换值明确失败。
-- `pdf_preview` 映射到真实 PDF。PDF/PNG 缺失时保留来源及已完成的文本修改，使用结构化缺失信息，不报告虚假完成状态。
-- PyMuPDF 仅在内存转换副本上展开可忠实转换的虚线、解析明确等同实色的单停止线性渐变，并规范超过 SVG 有效半径的圆角。多停止渐变、链接渐变、未解析的 CSS 画刷等情形不由此后端近似处理；若没有可用替代渲染器，导出状态如实失败。
+- 由 Agent 根据实际科学材料撰写结构化机制图，再生成原生可编辑 SVG、PDF/PNG、实体表、关系表、编码表、证据和来源记录。
+- 表达显式并行支路、反馈、修饰和跨区室中间状态；关系方向、实体类别及定量值必须有实际材料支持。
+- 保留原输出契约、`case_id`、逐条引文、来源定位、版本及不确定性；缺失来源、导出失败和输入不完整分别记录。
+- 源 SVG 文本编辑仅针对已存在的唯一 `text`/`tspan` 或单文本组，保留注释、无关图元和原始文件。
 
-正式任务的科学判断仍以实际输入和逐条来源为限。本地运行不依赖外部模型服务或此 GitHub 仓库。
+## 本轮定位修正
 
-## 本地核验
+- 来源记录保留原声明路径和别名；精确声明引用、实际路径优先，basename/stem 仅用于唯一匹配。重名文件必须提供可消歧的路径。
+- 唯一文件别名关联到已登记的文档，不再额外制造缺失来源。存在但文本为空的文件保持 `empty` 状态，不等同于文件缺失，也不表示材料已被阅读。
+- CSV/TSV 的行列定位经过结构化验证。整数 `row` 按包含表头的 1 基逻辑记录编号，字符串 `row` 匹配首列唯一标识，`field` 要求唯一列名。选区外引文、错误行列、歧义或缺失列不再退回全文搜索后判为通过。
+- `version`、`doi`、`citation`、`accession`、`role` 按唯一文档身份绑定，不向多个文件扩散，也不按列表顺序解决冲突。
+- 非表格文本的额外 `row`/`field` 不解释为结构化位置；相关恢复记录明确保留该限制，不泛化为通用 JSON 或对象字段校验。
 
-当前工作副本的复合文本和单文本组编辑均生成可读标签；纯矢量组、多文本组和 `null` 替换不会误报修改成功。3 项导出正例、15 项圆角边界控制及 13 项不支持画刷条件均已验证。生成例包含 8 个实体、8 条关系和五种关系类型；原生 SVG 保持原图元，导出的 PDF 为 `%PDF-1.7`，PNG 文件头有效，已实际检查最终画面与图例。缺失 `case.json` 返回 `blocked`，不生成占位图。
+## 核验边界
 
-这些测试使用标记为合成输入的样例，不代替科学判读，也不代表正式案例输出或实测评分。正式测试结果以平台返回为准。
+封包前独立重放了 **141/141 项通过的合成控制**，包括 34 个直接引文定位控制、7 次完整 CLI 流程、源编辑、13 项不支持画刷负例、15 项圆角控制、缺失输入和资源约束。空 Markdown 与空白 PDF 的来源别名、版本绑定和完整流程另行验证。实际生成的完整图与源编辑后的 PNG 已直接检查。
+
+这些结果只覆盖标记为合成的软件夹具，不是正式案例输出、生物学发现或官方分数。正式主评分和可能的 GitHub 附加分以平台返回为准，公开文件本身不证明已获奖分。
 
 ## 调用
 
-运行依赖和说明见 [outputs/METHOD.md](outputs/METHOD.md)。在包含 `SKILL.md` 的作品目录中可运行合成示例：
+依赖和示例说明见 [outputs/METHOD.md](outputs/METHOD.md)。在包含 `SKILL.md` 的作品目录中可运行随包合成示例：
 
-```powershell
-python run.py --case examples/example_case.json --graph examples/example_graph.json --out /tmp/pathway-example --work-dir /tmp/pathway-work
+```sh
+python3 run.py --case examples/example_case.json --graph examples/example_graph.json --out /tmp/pathway-example --work-dir /tmp/pathway-work
 ```
 
-正式任务读取 `/input/case.json` 和 `/input/task.md`，将实际结果写入 `/app/output/`。所有原始输出契约字段和 `case_id` 必须保留；来源不充分、缺失输入和运行失败分别记录，不输出伪造完成结果。
+正式任务读取 `/input/case.json` 和 `/input/task.md`，由 Agent 依据实际材料撰写 `/app/work/graph.json`，最后将结果写入 `/app/output/`。可执行脚本不依赖外部模型服务、此 GitHub 仓库或联网推断。

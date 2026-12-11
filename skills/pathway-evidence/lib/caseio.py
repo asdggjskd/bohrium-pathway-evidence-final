@@ -1,9 +1,12 @@
 """Case, source, and provenance I/O using only local runtime files."""
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -24,8 +27,12 @@ class SourceDoc:
     method: str = "none"
     bytes: int | None = None
     error: str | None = None
+    declared_refs: list[str] = field(default_factory=list)
+    _table_records: list[list[str]] | None = field(default=None, repr=False)
+    _table_error: str | None = field(default=None, repr=False)
 
     def record(self) -> dict[str, Any]:
+        declared = sorted(set(self.declared_refs or [self.name]))
         return {
             "name": self.name,
             "path": self.path,
@@ -36,6 +43,7 @@ class SourceDoc:
             "bytes": self.bytes,
             "sha256": self.sha256,
             "error": self.error,
+            "declared_refs": declared,
         }
 
 
@@ -220,15 +228,29 @@ def _extract_pdf(doc: SourceDoc) -> None:
     doc.status = "unreadable"
 
 
+def _declare(doc: SourceDoc, name: Any) -> None:
+    declared = str(name)
+    if declared and declared not in doc.declared_refs:
+        doc.declared_refs.append(declared)
+
+
 def load_source(name: str, ref: Any, case_path: Path) -> SourceDoc:
     if isinstance(ref, dict) and ref.get("kind") == "virtual":
         text = str(ref.get("content", ""))
-        return SourceDoc(name=name, path=None, kind="virtual", text=text, pages={1: text}, status="read", method="case-inline-content", bytes=len(text.encode("utf-8")))
+        return SourceDoc(
+            name=name, path=None, kind="virtual", text=text, pages={1: text},
+            status="read", method="case-inline-content", bytes=len(text.encode("utf-8")),
+            declared_refs=[name],
+        )
     path = _candidate_path(str(name), case_path)
     if path is None:
-        return SourceDoc(name=name, path=None, kind="missing", status="missing", error="Referenced source file was not found relative to the case or /input.")
+        return SourceDoc(
+            name=name, path=None, kind="missing", status="missing",
+            error="Referenced source file was not found relative to the case or /input.",
+            declared_refs=[name],
+        )
     suffix = path.suffix.lower().lstrip(".") or "text"
-    doc = SourceDoc(name=path.name, path=str(path), kind=suffix)
+    doc = SourceDoc(name=path.name, path=str(path), kind=suffix, declared_refs=[name])
     doc.sha256, doc.bytes = _sha256(path)
     if suffix == "pdf":
         _extract_pdf(doc)
@@ -266,6 +288,58 @@ def load_source(name: str, ref: Any, case_path: Path) -> SourceDoc:
     return doc
 
 
+def _normalized_source_ref(value: Any) -> str:
+    text = str(value).strip().replace("\\", "/")
+    return posixpath.normpath(text) if text else ""
+
+
+def _basename_only_ref(value: Any) -> bool:
+    target = _normalized_source_ref(value)
+    return bool(
+        target and target not in {".", ".."} and "/" not in target
+        and not re.match(r"^[A-Za-z]:", target)
+    )
+
+
+def _basename_candidates(docs: Iterable[SourceDoc], requested: Any, *, readable_only: bool) -> list[SourceDoc]:
+    if not _basename_only_ref(requested):
+        return []
+    target = _normalized_source_ref(requested)
+    matches: list[SourceDoc] = []
+    for doc in docs:
+        if doc.kind in {"missing", "ambiguous"} or doc.status == "missing" or (readable_only and doc.status != "read"):
+            continue
+        if target in {doc.name, Path(doc.name).stem}:
+            matches.append(doc)
+    return matches
+
+
+def resolve_source_docs(docs: list[SourceDoc], requested: Any, *, require_read: bool = False) -> tuple[list[SourceDoc], str | None]:
+    """Resolve one declared source identity without positional or ambiguous fallback."""
+    if requested in (None, ""):
+        candidates = [doc for doc in docs if doc.status == "read"] if require_read else list(docs)
+        return candidates, None
+    target = _normalized_source_ref(requested)
+    exact: list[SourceDoc] = []
+    for doc in docs:
+        declared = any(_normalized_source_ref(ref) == target for ref in (doc.declared_refs or [doc.name]))
+        actual = bool(doc.path and _normalized_source_ref(doc.path) == target)
+        if declared or actual:
+            exact.append(doc)
+    candidates = exact or _basename_candidates(docs, requested, readable_only=False)
+    if not candidates:
+        return [], f"Cited source not read or not found: {requested}"
+    if len(candidates) > 1:
+        identities = sorted(doc.path or ref for doc in candidates for ref in (doc.declared_refs or [doc.name]))
+        return [], f"Ambiguous source reference {requested!r}; it matches multiple source documents: {identities}"
+    doc = candidates[0]
+    if doc.kind in {"ambiguous", "missing"}:
+        return [], doc.error or f"Source reference could not be resolved: {requested}"
+    if require_read and doc.status != "read":
+        return [], doc.error or f"Cited source not read or not found: {requested}"
+    return [doc], None
+
+
 def discover_sources(case_path: Path, case: dict[str, Any], extra_refs: Any = None) -> list[SourceDoc]:
     refs: list[tuple[str, Any]] = [(str(case_path), {"kind": "path"})]
     task_value = case.get("task_md")
@@ -293,23 +367,58 @@ def discover_sources(case_path: Path, case: dict[str, Any], extra_refs: Any = No
                     refs.append((str(child), {"kind": "path"}))
         except OSError:
             pass
+
+    # Resolve every physical source before interpreting aliases. This makes collision
+    # handling independent of whether a basename declaration appears first or last.
     docs: list[SourceDoc] = []
-    seen_paths: set[str] = set()
-    seen_virtual: set[tuple[str, str]] = set()
+    docs_by_path: dict[str, SourceDoc] = {}
+    virtual_refs: list[tuple[str, Any]] = []
+    unresolved_refs: list[str] = []
     for name, ref in refs:
         if isinstance(ref, dict) and ref.get("kind") == "virtual":
-            marker = (name, str(ref.get("content", "")))
-            if marker in seen_virtual:
-                continue
-            seen_virtual.add(marker)
-            docs.append(load_source(name, ref, case_path))
+            virtual_refs.append((str(name), ref))
             continue
         path = _candidate_path(str(name), case_path)
-        marker = str(path) if path else f"missing:{name}"
-        if marker in seen_paths:
+        if path is None:
+            unresolved_refs.append(str(name))
             continue
-        seen_paths.add(marker)
-        docs.append(load_source(str(name), ref, case_path))
+        marker = os.path.normcase(str(path))
+        if marker in docs_by_path:
+            _declare(docs_by_path[marker], name)
+            continue
+        doc = load_source(str(name), ref, case_path)
+        docs_by_path[marker] = doc
+        docs.append(doc)
+
+    seen_virtual: set[tuple[str, str]] = set()
+    for name, ref in virtual_refs:
+        marker = (name, str(ref.get("content", "")))
+        if marker in seen_virtual:
+            continue
+        seen_virtual.add(marker)
+        docs.append(load_source(name, ref, case_path))
+
+    seen_unresolved: set[str] = set()
+    for name in unresolved_refs:
+        marker = _normalized_source_ref(name)
+        if marker in seen_unresolved:
+            continue
+        seen_unresolved.add(marker)
+        # A registered physical/virtual document exists even when its text is empty
+        # or unreadable; retain that status instead of manufacturing a missing alias.
+        aliases = _basename_candidates(docs, name, readable_only=False)
+        if len(aliases) == 1:
+            _declare(aliases[0], name)
+            continue
+        if len(aliases) > 1:
+            identities = sorted(doc.path or doc.name for doc in aliases)
+            docs.append(SourceDoc(
+                name=name, path=None, kind="ambiguous", status="unreadable",
+                error=f"Ambiguous source reference {name!r}; basename/stem candidates are {identities}. Use an explicit declared or actual path.",
+                declared_refs=[name],
+            ))
+            continue
+        docs.append(load_source(name, {"kind": "path"}, case_path))
     return docs
 
 
@@ -317,13 +426,94 @@ def normalized_text(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
-def _source_matches(doc: SourceDoc, requested: Any) -> bool:
-    if requested in (None, ""):
-        return True
-    target = normalized_text(requested)
-    candidates = {doc.name, doc.path or "", Path(doc.name).stem}
-    candidates.update(Path(doc.path or "").name for _ in [0] if doc.path)
-    return any(target == candidate or target == Path(candidate).name for candidate in candidates if candidate)
+def _table_kind(doc: SourceDoc) -> str | None:
+    if doc.kind in {"csv", "tsv"}:
+        return doc.kind
+    if doc.kind == "virtual":
+        suffix = Path(doc.name).suffix.lower().lstrip(".")
+        if suffix in {"csv", "tsv"}:
+            return suffix
+    return None
+
+
+def _table_records(doc: SourceDoc, delimiter: str) -> tuple[list[list[str]] | None, str | None]:
+    if doc._table_records is None and doc._table_error is None:
+        try:
+            doc._table_records = list(csv.reader(io.StringIO(doc.text, newline=""), delimiter=delimiter, strict=True))
+        except (csv.Error, UnicodeError) as exc:
+            doc._table_error = f"Cannot parse structured {doc.kind.upper()} source {doc.name}: {exc}"
+    return doc._table_records, doc._table_error
+
+
+def _find_table_quote(doc: SourceDoc, evidence: dict[str, Any], quote: str, page: Any) -> tuple[bool, str]:
+    kind = _table_kind(doc)
+    if kind is None:
+        return False, "Internal table locator dispatch error."
+    if page not in (None, ""):
+        try:
+            page_number = int(page)
+        except (TypeError, ValueError):
+            return False, f"Non-integer page locator: {page}"
+        if page_number not in doc.pages:
+            return False, f"Page {page_number} does not exist in {doc.name}; structured locators cannot fall back to full-text search."
+    records, parse_error = _table_records(doc, "\t" if kind == "tsv" else ",")
+    if parse_error or records is None:
+        return False, parse_error or f"Cannot parse structured source {doc.name}."
+    if not records:
+        return False, f"Structured source {doc.name} has no logical records; the first record must be the header."
+
+    row = evidence.get("row")
+    selected_index: int | None = None
+    if row not in (None, ""):
+        if isinstance(row, int) and not isinstance(row, bool):
+            if row < 1 or row > len(records):
+                return False, f"Logical record row {row} is outside 1..{len(records)} in {doc.name}; header is row 1."
+            selected_index = row - 1
+        elif isinstance(row, str):
+            matching = [index for index, record in enumerate(records) if record and record[0] == row]
+            if len(matching) != 1:
+                reason = "is ambiguous" if matching else "was not found"
+                return False, f"String row identifier {row!r} {reason} in the first column of {doc.name} ({len(matching)} matches)."
+            selected_index = matching[0]
+        else:
+            return False, f"Row must be a positive integer logical record index or a string first-column identifier: {row!r}"
+
+    field = evidence.get("field")
+    field_indexes: list[int] = []
+    if field not in (None, ""):
+        header = records[0]
+        field_indexes = [index for index, name in enumerate(header) if name == str(field)]
+        if len(field_indexes) != 1:
+            reason = "is ambiguous" if field_indexes else "was not found"
+            return False, f"Field {field!r} {reason} in the header of {doc.name} ({len(field_indexes)} exact matches)."
+
+    cells: list[str] = []
+    if selected_index is not None and field_indexes:
+        record = records[selected_index]
+        column = field_indexes[0]
+        if column >= len(record):
+            return False, f"Field {field!r} has no cell in logical record {selected_index + 1} of {doc.name}."
+        cells = [record[column]]
+    elif selected_index is not None:
+        # Each cell is independent: never manufacture a quote by joining columns.
+        cells = list(records[selected_index])
+    elif field_indexes:
+        column = field_indexes[0]
+        cells = [record[column] for record in records if column < len(record)]
+
+    for cell in cells:
+        if quote in normalized_text(cell):
+            locator = []
+            if selected_index is not None:
+                locator.append(f"logical record {selected_index + 1}")
+            if field not in (None, ""):
+                locator.append(f"field {field!r}")
+            suffix = ", " + ", ".join(locator) if locator else ""
+            return True, f"Recovered in a single {kind.upper()} cell in {doc.name}{suffix}."
+    return False, (
+        f"Verbatim quote was not found in the selected {kind.upper()} cell(s) in {doc.name}; "
+        "row/field failures never fall back to full-text search."
+    )
 
 
 def find_quote(evidence: dict[str, Any], docs: list[SourceDoc]) -> tuple[bool, str]:
@@ -332,10 +522,17 @@ def find_quote(evidence: dict[str, Any], docs: list[SourceDoc]) -> tuple[bool, s
         return False, "Empty evidence quote."
     requested = evidence.get("source")
     page = evidence.get("page")
-    candidates = [doc for doc in docs if doc.status == "read" and _source_matches(doc, requested)]
+    has_structured_selector = any(evidence.get(key) not in (None, "") for key in ("row", "field"))
+    if has_structured_selector and requested in (None, ""):
+        return False, "A row or field locator requires an explicit source identifier."
+    candidates, resolution_error = resolve_source_docs(docs, requested, require_read=True)
+    if resolution_error:
+        return False, resolution_error
     if requested not in (None, "") and not candidates:
         return False, f"Cited source not read or not found: {requested}"
     for doc in candidates:
+        if _table_kind(doc) and has_structured_selector:
+            return _find_table_quote(doc, evidence, quote, page)
         if page not in (None, "") and doc.pages:
             try:
                 page_number = int(page)
@@ -343,11 +540,20 @@ def find_quote(evidence: dict[str, Any], docs: list[SourceDoc]) -> tuple[bool, s
                 return False, f"Non-integer page locator: {page}"
             haystack = normalized_text(doc.pages.get(page_number, ""))
             if quote in haystack:
-                return True, f"Recovered on {doc.name}, page {page_number}."
+                detail = f"Recovered on {doc.name}, page {page_number}."
+                if has_structured_selector:
+                    detail += " Non-tabular row/field selectors were not interpreted as structured locators and were not structurally validated."
+                return True, detail
             continue
         if quote in normalized_text(doc.text):
-            return True, f"Recovered in {doc.name}."
-    return False, "Verbatim quote not found in the cited source/locator (whitespace-normalized)."
+            detail = f"Recovered in {doc.name}."
+            if has_structured_selector:
+                detail += " Non-tabular row/field selectors were not interpreted as structured locators and were not structurally validated."
+            return True, detail
+    detail = "Verbatim quote not found in the cited source/locator (whitespace-normalized)."
+    if has_structured_selector and all(_table_kind(doc) is None for doc in candidates):
+        detail += " Non-tabular row/field selectors were not interpreted as structured locators and were not structurally validated."
+    return False, detail
 
 
 def collect_evidence(graph: dict[str, Any]) -> list[dict[str, Any]]:

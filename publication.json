@@ -1,26 +1,26 @@
 {
   "challenge_id": "challenge-83d4f050",
-  "bundle_sha256": "67bb4a680f58d92625889fe10e1acb3172224a2cb26d8d7fac567d13f990c617",
+  "bundle_sha256": "61f0287a3e5ae60503b09af96ab4259ff549abdf8b019cb14eb7ee117368d90a",
   "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
-  "publication_tag": "pathway-v10-fidelity",
+  "publication_tag": "pathway-v11-locators",
   "public_work_path": "outputs/SKILL.md",
   "public_scope": "The submitted Skill's 21 text resources, mirrored at the repository root and at outputs/, results/, and skills/pathway-evidence/. No development log, native model conversation, or credential store is uploaded by this publication.",
   "resource_count": 21,
-  "resource_bytes": 169325,
+  "resource_bytes": 182707,
   "resources": [
     {
       "path": "GITHUB_URL.txt",
       "mode": "100644",
       "size_bytes": 103,
-      "sha256": "6eafd70cb3af90d6b3222bfb0b02f1dd58a76fee64bced883173e86e6aa2b820",
-      "git_blob_sha": "7fb8f53abde3e7b2580af883f9ea839f7f16212e"
+      "sha256": "84e6981dc426d2d5927ed9ae57d9f578947c2af96b88f6a234a5d2b5cb318480",
+      "git_blob_sha": "e84211e7a69acfad806e86446640ddec20873dc4"
     },
     {
       "path": "METHOD.md",
       "mode": "100644",
-      "size_bytes": 11026,
-      "sha256": "8e0696d595b7aac48904fa75675e45c0406276ac8b4d25587c1acbc69d77376a",
-      "git_blob_sha": "d32f2e983e117d800e22df2db8f2483d284460a2"
+      "size_bytes": 13204,
+      "sha256": "e47212f3da795445d14cf46eeeef528f92431612925bcbbd0ab33c8be5267a19",
+      "git_blob_sha": "86fe1738146d6243d0f46f5b3d1e2ea91f5ceb20"
     },
     {
       "path": "SKILL.md",
@@ -67,9 +67,9 @@
     {
       "path": "lib/caseio.py",
       "mode": "100755",
-      "size_bytes": 17814,
-      "sha256": "a53f4427c0f37e100b7f93fe738f0d70698c07c94a031a700d2ba0420619ded0",
-      "git_blob_sha": "a4571bf181ad1a6a55cdca9bfbbbee42c1a1c0c0"
+      "size_bytes": 27424,
+      "sha256": "a27139993a6e348a02d514f518a88439d7f11dc121cee0762de7d36d304428e7",
+      "git_blob_sha": "85e5577d5a0182ad90488df2743fb753d7b6df53"
     },
     {
       "path": "lib/evidence.py",
@@ -116,9 +116,9 @@
     {
       "path": "run.py",
       "mode": "100755",
-      "size_bytes": 23236,
-      "sha256": "c2e20e83947cb5cab6c1c41295222ed65d0bc96bd4b412bddfe08ba2ce72e232",
-      "git_blob_sha": "d57ce426e20d4655ea321c688068ef07236c1343"
+      "size_bytes": 24830,
+      "sha256": "207cf70e525e81894dea7be7c79e8ee142840e2a41332c900a704db38ccd5e64",
+      "git_blob_sha": "ff46a9a0a6a7e8a89398165136d9875bb873c028"
     },
     {
       "path": "schema/case.schema.json",
@@ -159,12 +159,12 @@
   "provenance": {
     "created_by": "agent",
     "toolchain": "@paper2arm/playground-cli 0.1.61",
-    "created_at": "2026-12-11T02:02:54Z",
+    "created_at": "2026-12-11T03:16:19Z",
     "challenge_id": "challenge-83d4f050",
     "task_id": "challenge-83d4f050",
     "model": "unknown",
     "harness": "harbor-lbg",
     "model_source": "fallback",
-    "harness_source": "detected"
+    "harness_source": "fallback"
   }
 }
