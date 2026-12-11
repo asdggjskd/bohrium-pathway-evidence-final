@@ -1,2 +1,2 @@
-https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v12-contract
+https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v13-metadata
 outputs/SKILL.md

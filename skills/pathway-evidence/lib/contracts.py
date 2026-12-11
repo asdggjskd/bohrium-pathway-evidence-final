@@ -1,6 +1,7 @@
 """Preserve per-field output contracts and validate declared artifact paths."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -32,6 +33,13 @@ SIDECARS = {
     "export_report": "export_report.json",
     "edit_manifest": "edit_manifest.json",
 }
+# graph.aliases holds biological entity synonyms, not the runtime file-alias manifest.
+BIOLOGICAL_ALIAS_BASES = {
+    "aliases", "entityaliases", "biologicalaliases", "aliasmap", "aliasesmap",
+    "aliasmapping", "aliasesmapping", "entityaliasmap", "entityaliasesmap",
+    "entityaliasmapping", "entityaliasesmapping",
+}
+BIOLOGICAL_ALIAS_KEYS = BIOLOGICAL_ALIAS_BASES
 
 
 def norm_key(key: Any) -> str:
@@ -222,13 +230,13 @@ def requested_role(key: str, spec: Any, explicit_name: str | None = None) -> str
         return "evidence"
     if base in {"verification", "verificationreport", "validation", "checks", "qualitychecks", "exportchecks"}:
         return "verification"
-    if base in {"sources", "sourceinventory", "sourcefilesinventory", "sourceindex", "sourceversions", "sourceversioninventory"}:
+    if base in {"sources", "sourcefiles", "sourceinventory", "sourcefilesinventory", "sourceindex", "sourceversions", "sourceversioninventory"}:
         return "source_index" if base == "sourceindex" else "sources"
     if base in {"legend", "legendencoding", "encoding"}:
         return "legend"
     if base in {"graph", "graphfile", "graphdata"}:
         return "graph"
-    if base in {"aliases", "aliasrecord", "aliasmapping"}:
+    if base in BIOLOGICAL_ALIAS_BASES or base == "aliasrecord":
         return "aliases"
     if base in {"changelog", "history", "editrecord", "modificationrecord"}:
         return "change_log"
@@ -243,6 +251,23 @@ def requested_role(key: str, spec: Any, explicit_name: str | None = None) -> str
     if base in {"provenance", "provenancerecord", "provenancemetadata"}:
         return "provenance"
     return None
+
+
+def biological_alias_value(key: str, spec: Any, graph: dict[str, Any]) -> Any:
+    """Return the supplied entity-alias mapping only for compatible non-file semantics."""
+    if norm_key(key) not in BIOLOGICAL_ALIAS_KEYS:
+        return NotImplemented
+    types = _declared_types(spec)
+    object_types = {"object", "dict", "map", "mapping"}
+    incompatible_types = {"array", "list", "set", "tuple", "string", "number", "integer", "boolean", "bool"}
+    object_declared = bool(types & object_types)
+    dictionary_text = bool(re.search(r"\b(?:map|mapping|dictionary|dict|object)\b", _spec_text(spec), flags=re.I))
+    if (types & incompatible_types and not object_declared) or (_collection_spec(spec) and not object_declared and not dictionary_text):
+        return {"missing_information": {"field": key, "reason": "The biological aliases are a mapping and will not be coerced to the declared array, scalar, or other unspecified collection representation."}}
+    aliases = graph.get("aliases", {})
+    if not isinstance(aliases, dict):
+        return {"missing_information": {"field": key, "reason": "graph.aliases must be an object mapping biological entity identifiers/names to supplied aliases; a non-mapping value was not substituted."}}
+    return copy.deepcopy(aliases)
 
 
 def role_default_name(context: dict[str, Any], role: str | None) -> str | None:
@@ -483,4 +508,41 @@ def verify_declared_paths(raw_contract: Any, result: dict[str, Any], out_dir: Pa
     for item in result.get("contract_conflicts", []):
         if isinstance(item, dict) and item.get("field") in required:
             checks.append({"check": f"canonical contract conflict: {item['field']}", "result": "fail", "detail": item.get("reason", "Unsatisfied file-path contract.")})
+    return checks
+
+
+def verify_case_metadata(raw_contract: Any, result: dict[str, Any], case_id: Any, case_version: Any) -> list[dict[str, str]]:
+    """Check identity/version contract fields without rewriting inconsistent explicit values."""
+    from caseio import contract_fields
+    names, _, _ = contract_fields(raw_contract)
+    checks: list[dict[str, str]] = []
+    for key in names:
+        spec = field_spec(raw_contract, key)
+        if path_intent(key, spec):
+            # File-path outputs are validated by the file-identity and containment checks.
+            continue
+        norm = norm_key(key)
+        if norm in {"caseid", "inputid", "exampleid"}:
+            label = "case_id"
+            expected = case_id
+        elif norm == "caseversion" and case_version is not None:
+            label = "case_version"
+            expected = case_version
+        else:
+            continue
+        supplied = result.get(key)
+        same = type(supplied) is type(expected) and supplied == expected
+        expected_repr = repr(expected)[:300]
+        supplied_repr = repr(supplied)[:300]
+        check = {
+            "check": f"contract {label}: {key}",
+            "result": "pass" if same else "fail",
+            "detail": (
+                f"Field {key!r} preserves the source {label} value and JSON type."
+                if same else
+                f"Field {key!r} must preserve source {label} {expected_repr} with JSON type {type(expected).__name__}; "
+                f"received {type(supplied).__name__} value {supplied_repr}. The conflicting explicit value was retained for correction, not silently rewritten."
+            ),
+        }
+        checks.append(check)
     return checks

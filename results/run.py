@@ -31,6 +31,7 @@ from caseio import (  # noqa: E402
 )
 from contracts import (  # noqa: E402
     ENVELOPE_TYPES,
+    biological_alias_value,
     field_spec,
     incompatible_scalar_path_spec,
     path_intent,
@@ -38,6 +39,7 @@ from contracts import (  # noqa: E402
     requested_aliases,
     requested_role,
     resolve_generated_path,
+    verify_case_metadata,
     verify_declared_paths,
 )
 from evidence import build_evidence_table, claim_coverage, verify_evidence  # noqa: E402
@@ -144,6 +146,12 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
         return missing_value(key, "The declared field type is incompatible with the legacy path mapping; provide the requested non-path scalar explicitly through graph.contract_values.")
     if norm in {"caseid", "inputid", "exampleid"}:
         return context["case_id"]
+    if norm == "caseversion":
+        version = context.get("case_version")
+        return version if version is not None else missing_value(key, "The source case does not supply case_version/version. No version was inferred from source documents or case_id.")
+    alias_value = biological_alias_value(key, spec, context["graph"])
+    if alias_value is not NotImplemented:
+        return alias_value
     if norm in {"status", "casestatus", "runstatus", "completionstatus"}:
         return context["case_status"]
     if norm in {"uncertainty", "uncertainties", "limitations", "caveats"} or "uncertaint" in norm:
@@ -258,8 +266,10 @@ def main() -> int:
         if not notes:
             notes.append("Case JSON root must be an object.")
     case_id = case_identifier(case)
+    source_case_version = case.get("case_version", case.get("version"))
     raw_contract = raw_output_contract(case)
     result = base_result(case_id, raw_contract, notes)
+    result["case_version"] = source_case_version
     write_json(out_dir / "result.json", result)
     try:
         probe = probe_environment()
@@ -340,6 +350,7 @@ def main() -> int:
         graph.setdefault("uncertainty", [])
         graph.setdefault("change_log", [])
         result = base_result(case_id, raw_contract, notes, graph)
+        result["case_version"] = source_case_version
         result["parse"]["status"] = "partial" if notes or base_missing else "ok"
         result["missing_information"] = list(base_missing)
         result["sources"] = []
@@ -471,6 +482,7 @@ def main() -> int:
         alias_records, alias_checks = realize_aliases(alias_plan, out_dir)
         checks.extend(alias_checks)
         checks.extend(verify_declared_paths(raw_contract, result, out_dir))
+        checks.extend(verify_case_metadata(raw_contract, result, case_id, source_case_version))
 
         def finish_contract_status() -> None:
             result["verification"] = list(checks)
