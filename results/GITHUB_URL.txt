@@ -1,2 +1,2 @@
-https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v9-evidence
+https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v10-fidelity
 outputs/SKILL.md

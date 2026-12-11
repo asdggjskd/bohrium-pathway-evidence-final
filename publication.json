@@ -1,26 +1,26 @@
 {
   "challenge_id": "challenge-83d4f050",
-  "bundle_sha256": "56214cf66da96c4c2cdbcb7ba7832dbfeae2c533c4429e3e0f06cd0b6857fc19",
+  "bundle_sha256": "67bb4a680f58d92625889fe10e1acb3172224a2cb26d8d7fac567d13f990c617",
   "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
-  "publication_tag": "pathway-v9-evidence",
+  "publication_tag": "pathway-v10-fidelity",
   "public_work_path": "outputs/SKILL.md",
   "public_scope": "The submitted Skill's 21 text resources, mirrored at the repository root and at outputs/, results/, and skills/pathway-evidence/. No development log, native model conversation, or credential store is uploaded by this publication.",
   "resource_count": 21,
-  "resource_bytes": 151738,
+  "resource_bytes": 169325,
   "resources": [
     {
       "path": "GITHUB_URL.txt",
       "mode": "100644",
-      "size_bytes": 102,
-      "sha256": "c8e7b3547583f98f00b311b1447e3c75401ded07babb8fb876e4c729f288d432",
-      "git_blob_sha": "5337cf4c95ab71ddce58974bed968a8bb1bc21cb"
+      "size_bytes": 103,
+      "sha256": "6eafd70cb3af90d6b3222bfb0b02f1dd58a76fee64bced883173e86e6aa2b820",
+      "git_blob_sha": "7fb8f53abde3e7b2580af883f9ea839f7f16212e"
     },
     {
       "path": "METHOD.md",
       "mode": "100644",
-      "size_bytes": 7901,
-      "sha256": "e3ffacf6fab9ddd2b7121ffbf942e0dacbeeec26b54e7c6991d862ed60bce7b6",
-      "git_blob_sha": "73c3c07fb381e2d372970656bb3a7624d863490b"
+      "size_bytes": 11026,
+      "sha256": "8e0696d595b7aac48904fa75675e45c0406276ac8b4d25587c1acbc69d77376a",
+      "git_blob_sha": "d32f2e983e117d800e22df2db8f2483d284460a2"
     },
     {
       "path": "SKILL.md",
@@ -81,9 +81,9 @@
     {
       "path": "lib/export.py",
       "mode": "100755",
-      "size_bytes": 17418,
-      "sha256": "910c21432c73b13f56926aed54d510350132c5aa4bc3cd4f43815504b44e8b7d",
-      "git_blob_sha": "2bddd9066c1f536cc2d2da357e6534522a8ca3d9"
+      "size_bytes": 27627,
+      "sha256": "115a81ec136bdd9fcfa20f586dc6b900ec8908c4d7a2685e2612ef0853905999",
+      "git_blob_sha": "942e2d7021bd0aa86c39afb58d53db594a6b10c0"
     },
     {
       "path": "lib/fonts.py",
@@ -95,9 +95,9 @@
     {
       "path": "lib/source_edit.py",
       "mode": "100755",
-      "size_bytes": 6663,
-      "sha256": "1beb6889f8cddbb07176a9f009e3c32ea7444dd8277cac06c3896fd8d2d00bc3",
-      "git_blob_sha": "9f5fdb630a536ff1f7f4453727b2b745bcd8779e"
+      "size_bytes": 10901,
+      "sha256": "84ccbe827ba0237ada20e601788ce9b39ab42f91d87e1ee8807d85ca418e77af",
+      "git_blob_sha": "279580563f131fd835fe2685217feb8ef87da8df"
     },
     {
       "path": "lib/svg.py",
@@ -116,9 +116,9 @@
     {
       "path": "run.py",
       "mode": "100755",
-      "size_bytes": 23222,
-      "sha256": "a3ec5fffa597d52b44dc145e82b5740ab389e7bdfa9eb1dc7f0b428daf3b50ce",
-      "git_blob_sha": "1f43bc2f266b2c91c840d147ca585849f980cba0"
+      "size_bytes": 23236,
+      "sha256": "c2e20e83947cb5cab6c1c41295222ed65d0bc96bd4b412bddfe08ba2ce72e232",
+      "git_blob_sha": "d57ce426e20d4655ea321c688068ef07236c1343"
     },
     {
       "path": "schema/case.schema.json",
@@ -159,7 +159,7 @@
   "provenance": {
     "created_by": "agent",
     "toolchain": "@paper2arm/playground-cli 0.1.61",
-    "created_at": "2026-12-10T16:21:19Z",
+    "created_at": "2026-12-11T02:02:54Z",
     "challenge_id": "challenge-83d4f050",
     "task_id": "challenge-83d4f050",
     "model": "unknown",
