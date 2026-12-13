@@ -1,33 +1,45 @@
 {
+  "schema": "pathway-v14-visual-publication-v1",
   "challenge_id": "challenge-83d4f050",
-  "bundle_sha256": "b1bdeb726110d7f694ef702285667adb088b29dee881310c859fce00a946b981",
+  "bundle_sha256": "0d2c2bd12fe40539332c975d0bb43a2ea08d3c544ae744be39eb5b5c887c3a07",
+  "bundle_bytes": 915022,
+  "bundle_role": "Exact official CLI dry-run ZIP matched to the successful final resource audit; not formal-submission evidence.",
+  "resource_audit_path": "bohrium/reviews/controls-v14/resource-audit.json",
+  "resource_audit_sha256": "4316ea05ea7ddb3dfd76eb0a150a8ef5fe09798d44474f2c0a83d07c106ea1ec",
   "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
-  "publication_tag": "pathway-v13-metadata",
+  "publication_tag": "pathway-v14-visual",
   "public_work_path": "outputs/SKILL.md",
-  "public_scope": "The submitted Skill's 22 text resources, mirrored at the repository root and at outputs/, results/, and skills/pathway-evidence/. No development log, native model conversation, or credential store is uploaded by this publication.",
+  "mirror_roots": [
+    "",
+    "outputs/",
+    "results/",
+    "skills/pathway-evidence/"
+  ],
+  "public_scope": "Twenty-two audited text resources in four byte-identical mirrors, plus README.md and publication.json. No traces, logs, test outputs, images, formal/hidden answers, or credentials.",
   "resource_count": 22,
-  "resource_bytes": 222913,
+  "resource_bytes": 236918,
+  "public_payload_file_count": 90,
   "resources": [
     {
       "path": "GITHUB_URL.txt",
       "mode": "100644",
-      "size_bytes": 103,
-      "sha256": "a420a8a0eb269d1d8fb102e7548cdf0a12acc220b80b82786ba8824e4dccbe21",
-      "git_blob_sha": "fd275c957ae8a7a989ab9d457eb41a8a90819514"
+      "size_bytes": 101,
+      "sha256": "2a0d2c9cb217f10cb0b2c4f07e2c5074cd5ec565fd6c4f879194edb3d28f3d76",
+      "git_blob_sha": "4048a5d14d1df7592eef0b507de12e2b114f7395"
     },
     {
       "path": "METHOD.md",
       "mode": "100644",
-      "size_bytes": 16976,
-      "sha256": "d5889682c76a2a8a5f40932affd61cbcab71aae15f50c6316592390cbb1b5980",
-      "git_blob_sha": "f5dc2403303e4a46280b13a5e50b128bd45f9242"
+      "size_bytes": 20294,
+      "sha256": "f9de8af1fb9dd5b7c66d3487f1ebd4189975416aa78c41c5103cbe57cbf73046",
+      "git_blob_sha": "f56ea8ed5439ab112ec5786deb324d64f2467daa"
     },
     {
       "path": "SKILL.md",
       "mode": "100644",
-      "size_bytes": 4096,
-      "sha256": "57f73165872840d594481b3629ce0c18d568e020d32e8eb04950ff15413bc7bb",
-      "git_blob_sha": "5ff1c773395a385a890cba8176e7461dfdae784a"
+      "size_bytes": 5118,
+      "sha256": "7c6b9e1782b2b11321092cb86a7422d30e3b07e5d46413e325673a60f7eef824",
+      "git_blob_sha": "23ff982bc331bcb7f948d5cde6c153662c9a9496"
     },
     {
       "path": "examples/README.md",
@@ -67,9 +79,9 @@
     {
       "path": "lib/caseio.py",
       "mode": "100755",
-      "size_bytes": 27424,
-      "sha256": "a27139993a6e348a02d514f518a88439d7f11dc121cee0762de7d36d304428e7",
-      "git_blob_sha": "85e5577d5a0182ad90488df2743fb753d7b6df53"
+      "size_bytes": 35882,
+      "sha256": "ac0f21b90e5f0b3207a9a77901e8f660a489d410f338d87a6d1b403cdc7c9788",
+      "git_blob_sha": "c9a0b9fa05d106f03236e0efdac762c40e1a0536"
     },
     {
       "path": "lib/contracts.py",
@@ -81,9 +93,9 @@
     {
       "path": "lib/evidence.py",
       "mode": "100755",
-      "size_bytes": 3209,
-      "sha256": "20df77778ece6f107ce59747d787eb254c283948a87b02e32f7442e524ed0815",
-      "git_blob_sha": "bddc07b64d98f5ee909de35e533a1fd65358347e"
+      "size_bytes": 3787,
+      "sha256": "b0b836486ad4869a9664935fa7d3f3e464aa28a50b8f0a973a21c07beb3984fc",
+      "git_blob_sha": "b5f3f8dd72b5c06a5a3ed2dca73a302b9eb8943b"
     },
     {
       "path": "lib/export.py",
@@ -137,9 +149,9 @@
     {
       "path": "schema/graph.schema.json",
       "mode": "100644",
-      "size_bytes": 5415,
-      "sha256": "20946468e5291772c16c13ca40111cd75b2a2236fd9f4b585f6be0da3df1a072",
-      "git_blob_sha": "847b47a55a791a73c1b276b9ae80ec706cf41431"
+      "size_bytes": 6046,
+      "sha256": "d0ec17a19620c7439e5dcb3b1197c87dfc0735fc0c0214ec3f058204c12e1bad",
+      "git_blob_sha": "d9a7179a372b01aee706ccd176813b18116e1ff3"
     },
     {
       "path": "schema/result.schema.json",
@@ -166,12 +178,55 @@
   "provenance": {
     "created_by": "agent",
     "toolchain": "@paper2arm/playground-cli 0.1.61",
-    "created_at": "2026-12-11T13:36:57Z",
+    "created_at": "2026-12-13T13:09:57Z",
     "challenge_id": "challenge-83d4f050",
     "task_id": "challenge-83d4f050",
+    "run_id": "local-20261213t130957z-829c9111",
     "model": "unknown",
     "harness": "harbor-lbg",
     "model_source": "fallback",
-    "harness_source": "fallback"
-  }
+    "harness_source": "fallback",
+    "submission_schema": "playground-submission/v0",
+    "cli_name": "playground-cli",
+    "cli_version": "0.1.61"
+  },
+  "validation": {
+    "scope": "Existing local synthetic software controls only; reports are checked, not uploaded as public payload.",
+    "visual": {
+      "checks_total": 53,
+      "checks_passed": 53,
+      "checks_failed": 0,
+      "path": "bohrium/reviews/controls-v14/control-assertions-final.json",
+      "sha256": "450a2df4bb08423f63a8f98360ee4e693dbd32dc622ac9f0e84673dffd12b104"
+    },
+    "regression": {
+      "checks_total": 143,
+      "checks_passed": 143,
+      "checks_failed": 0,
+      "path": "bohrium/test-runs/v14-final-validation/regression-replay.json",
+      "sha256": "c14a3f9b0f56487a9c84b1c937bc69a46b547c89225851368ef99372ed0ceca3"
+    },
+    "metadata": {
+      "checks_total": 31,
+      "checks_passed": 31,
+      "checks_failed": 0,
+      "path": "bohrium/reviews/controls-v14/metadata-replay-assertions.json",
+      "sha256": "d4a482ce75a5a258c6abd00f0ca5f7e2ec66a642920cac9030b9f8e9f6013600"
+    },
+    "source_edit": {
+      "cases_expected": 5,
+      "cases_run": 5,
+      "cases_passed": 5,
+      "cases_failed": 0,
+      "assertions_total": 145,
+      "assertions_passed": 145,
+      "assertions_failed": 0,
+      "path": "bohrium/test-runs/v14-final-validation/source-edit-report.json",
+      "sha256": "04a98e25df4da2c0dca3fbe2a13bd2bb94a80aad3c58e285b94af37e894c415a"
+    }
+  },
+  "payload_identity_algorithm": "SHA256 over each sorted payload entry: 4-byte big-endian UTF-8 path length, path, NUL, ASCII mode, NUL, 8-byte big-endian byte length, then raw bytes",
+  "formal_submission_at_preparation": false,
+  "official_main_score": null,
+  "github_bonus_award_claimed": false
 }

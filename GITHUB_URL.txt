@@ -1,2 +1,2 @@
-https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v13-metadata
+https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v14-visual
 outputs/SKILL.md

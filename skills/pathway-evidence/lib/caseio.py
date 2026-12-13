@@ -30,10 +30,11 @@ class SourceDoc:
     declared_refs: list[str] = field(default_factory=list)
     _table_records: list[list[str]] | None = field(default=None, repr=False)
     _table_error: str | None = field(default=None, repr=False)
+    visual: dict[str, Any] | None = field(default=None, repr=False)
 
     def record(self) -> dict[str, Any]:
         declared = sorted(set(self.declared_refs or [self.name]))
-        return {
+        record = {
             "name": self.name,
             "path": self.path,
             "kind": self.kind,
@@ -45,6 +46,15 @@ class SourceDoc:
             "error": self.error,
             "declared_refs": declared,
         }
+        if self.visual is not None:
+            record["visual"] = dict(self.visual)
+        if self.kind == "pdf" and self.status in {"read", "empty"} and self.pages:
+            record["visual_review"] = {
+                "supported": True,
+                "requires_agent_inspection": True,
+                "page_count": len(self.pages),
+            }
+        return record
 
 
 def read_json(path: Path) -> tuple[Any, list[str]]:
@@ -163,7 +173,10 @@ def _candidate_path(value: str, case_path: Path) -> Path | None:
 
 def _walk_source_refs(value: Any, key: str = "") -> Iterable[tuple[str, Any]]:
     source_keys = {"sources", "materials", "files", "artifacts", "attachments", "inputs", "documents", "references"}
-    path_keys = {"path", "file", "file_path", "filepath", "source", "source_path", "pdf", "svg", "base_svg"}
+    path_keys = {
+        "path", "file", "file_path", "filepath", "source", "source_path", "pdf", "svg", "base_svg",
+        "image_path", "figure_path", "image", "figure", "png", "jpg", "jpeg", "gif",
+    }
     if isinstance(value, dict):
         content = value.get("content", value.get("text"))
         name = value.get("name", value.get("filename", value.get("id")))
@@ -174,7 +187,10 @@ def _walk_source_refs(value: Any, key: str = "") -> Iterable[tuple[str, Any]]:
                 yield from _walk_source_refs(child, child_key)
             elif child_key in path_keys and isinstance(child, str):
                 # Relation endpoint source='A' is a biological ID, not a source filename.
-                path_shaped = child_key != "source" or bool(re.search(r"\.[A-Za-z0-9]{1,6}(?:$|[?#])|[/\\]", child))
+                # Generic image/figure labels likewise are not paths unless path-shaped.
+                path_shaped = child_key not in {"source", "image", "figure", "png", "jpg", "jpeg", "gif"} or bool(
+                    re.search(r"\.[A-Za-z0-9]{1,6}(?:$|[?#])|[/\\]", child)
+                )
                 if path_shaped:
                     yield child, {"kind": "path"}
             elif isinstance(child, (dict, list)) and child_key not in {"graph", "output_contract", "contract", "contracts"}:
@@ -234,6 +250,61 @@ def _declare(doc: SourceDoc, name: Any) -> None:
         doc.declared_refs.append(declared)
 
 
+def _visual_header(path: Path, suffix: str) -> dict[str, Any] | None:
+    """Identify PNG/JPEG/GIF and dimensions without treating raster bytes as text."""
+    raster_suffixes = {"png", "jpg", "jpeg", "gif"}
+    try:
+        with path.open("rb") as handle:
+            data = handle.read(1024 * 1024)
+        result: dict[str, Any] | None = None
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 45 and data[12:16] == b"IHDR":
+            with path.open("rb") as handle:
+                handle.seek(-8, os.SEEK_END)
+                png_end = handle.read(4)
+            width = int.from_bytes(data[16:20], "big")
+            height = int.from_bytes(data[20:24], "big")
+            if png_end == b"IEND" and width > 0 and height > 0:
+                result = {"format": "png", "width": width, "height": height}
+        elif data.startswith((b"GIF87a", b"GIF89a")) and len(data) >= 10:
+            width = int.from_bytes(data[6:8], "little")
+            height = int.from_bytes(data[8:10], "little")
+            if width > 0 and height > 0:
+                result = {"format": "gif", "width": width, "height": height}
+        elif data.startswith(b"\xff\xd8"):
+            # Scan JPEG segments only far enough to find a start-of-frame header.
+            index = 2
+            sof_markers = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+            while index + 1 < len(data):
+                if data[index] != 0xFF:
+                    index += 1
+                    continue
+                while index < len(data) and data[index] == 0xFF:
+                    index += 1
+                if index >= len(data):
+                    break
+                marker = data[index]
+                index += 1
+                if marker in {0x01, 0xD8, 0xD9} or 0xD0 <= marker <= 0xD7:
+                    continue
+                if marker == 0xDA or index + 2 > len(data):
+                    break
+                segment_length = int.from_bytes(data[index:index + 2], "big")
+                if segment_length < 2:
+                    break
+                if marker in sof_markers and index + 7 <= len(data):
+                    height = int.from_bytes(data[index + 3:index + 5], "big")
+                    width = int.from_bytes(data[index + 5:index + 7], "big")
+                    if width > 0 and height > 0:
+                        result = {"format": "jpeg", "width": width, "height": height}
+                    break
+                index += segment_length
+        if result is not None:
+            result["agent_review_required"] = True
+        return result
+    except OSError:
+        return None
+
+
 def load_source(name: str, ref: Any, case_path: Path) -> SourceDoc:
     if isinstance(ref, dict) and ref.get("kind") == "virtual":
         text = str(ref.get("content", ""))
@@ -254,6 +325,17 @@ def load_source(name: str, ref: Any, case_path: Path) -> SourceDoc:
     doc.sha256, doc.bytes = _sha256(path)
     if suffix == "pdf":
         _extract_pdf(doc)
+        return doc
+    visual = _visual_header(path, suffix)
+    if visual is not None:
+        doc.kind = visual["format"] if suffix not in {"png", "jpg", "jpeg", "gif"} else suffix
+        doc.visual = visual
+        doc.status = "visual"
+        doc.method = "image-header"
+        return doc
+    if suffix in {"png", "jpg", "jpeg", "gif"}:
+        doc.status = "unreadable"
+        doc.error = "PNG/JPEG/GIF header could not be parsed; no text extraction or Agent visual review was performed."
         return doc
     try:
         text = path.read_text(encoding="utf-8-sig", errors="replace")
@@ -301,13 +383,21 @@ def _basename_only_ref(value: Any) -> bool:
     )
 
 
+def _source_available(doc: SourceDoc) -> bool:
+    if doc.status == "read":
+        return True
+    if doc.visual is not None:
+        return doc.status == "visual" and bool(doc.sha256)
+    return doc.kind == "pdf" and doc.status == "empty" and bool(doc.pages) and bool(doc.sha256)
+
+
 def _basename_candidates(docs: Iterable[SourceDoc], requested: Any, *, readable_only: bool) -> list[SourceDoc]:
     if not _basename_only_ref(requested):
         return []
     target = _normalized_source_ref(requested)
     matches: list[SourceDoc] = []
     for doc in docs:
-        if doc.kind in {"missing", "ambiguous"} or doc.status == "missing" or (readable_only and doc.status != "read"):
+        if doc.kind in {"missing", "ambiguous"} or doc.status == "missing" or (readable_only and not _source_available(doc)):
             continue
         if target in {doc.name, Path(doc.name).stem}:
             matches.append(doc)
@@ -317,7 +407,7 @@ def _basename_candidates(docs: Iterable[SourceDoc], requested: Any, *, readable_
 def resolve_source_docs(docs: list[SourceDoc], requested: Any, *, require_read: bool = False) -> tuple[list[SourceDoc], str | None]:
     """Resolve one declared source identity without positional or ambiguous fallback."""
     if requested in (None, ""):
-        candidates = [doc for doc in docs if doc.status == "read"] if require_read else list(docs)
+        candidates = [doc for doc in docs if _source_available(doc)] if require_read else list(docs)
         return candidates, None
     target = _normalized_source_ref(requested)
     exact: list[SourceDoc] = []
@@ -335,9 +425,65 @@ def resolve_source_docs(docs: list[SourceDoc], requested: Any, *, require_read: 
     doc = candidates[0]
     if doc.kind in {"ambiguous", "missing"}:
         return [], doc.error or f"Source reference could not be resolved: {requested}"
-    if require_read and doc.status != "read":
+    if require_read and not _source_available(doc):
         return [], doc.error or f"Cited source not read or not found: {requested}"
     return [doc], None
+
+
+def _visual_quote(doc: SourceDoc, evidence: dict[str, Any]) -> tuple[bool, str]:
+    """Validate an explicit Agent review binding, not the biological semantics."""
+    if evidence.get("source") in (None, ""):
+        return False, "Visual evidence requires an explicit source identifier; positional source selection is not allowed."
+    is_pdf_page = doc.kind == "pdf" and doc.status in {"read", "empty"} and bool(doc.pages)
+    if doc.visual is None and not is_pdf_page:
+        return False, "A visual_review record applies only to an identified raster source or a parsed PDF page."
+    review = evidence.get("visual_review")
+    if not isinstance(review, dict):
+        return False, "Agent visual review is required: supply visual_review after inspecting the actual source pixels."
+    if review.get("source") in (None, ""):
+        return False, "visual_review.source must explicitly identify the inspected source; positional fallback is not allowed."
+    if review.get("status") != "reviewed" or review.get("reviewer") != "agent":
+        return False, "visual_review requires status='reviewed' and reviewer='agent' after actual Agent inspection; no human confirmation is inferred."
+    reviewed_docs, resolution_error = resolve_source_docs([doc], review.get("source"), require_read=True)
+    if resolution_error or reviewed_docs != [doc]:
+        return False, resolution_error or "visual_review.source does not resolve to the cited source document."
+    review_sha = review.get("sha256")
+    if not isinstance(review_sha, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", review_sha):
+        return False, "visual_review.sha256 must be a 64-character hexadecimal SHA-256 from the inspected source."
+    if not doc.sha256 or review_sha.casefold() != doc.sha256:
+        return False, "visual_review source hash does not match the cited source SHA-256."
+    region = review.get("region")
+    observation = review.get("observation")
+    if not isinstance(region, str) or not region.strip() or not isinstance(observation, str) or not observation.strip():
+        return False, "visual_review requires nonempty source-specific region and observation strings."
+    if is_pdf_page:
+        raw_page = evidence.get("page")
+        if isinstance(raw_page, bool):
+            return False, "PDF visual evidence requires a one-based integer page locator."
+        try:
+            page = int(raw_page)
+        except (TypeError, ValueError):
+            return False, "PDF visual evidence requires a one-based integer page locator."
+        review_page = review.get("page")
+        if not isinstance(review_page, int) or isinstance(review_page, bool) or review_page != page:
+            return False, "PDF visual_review.page must be the same explicit integer page as the evidence locator."
+        if page < 1 or page > len(doc.pages):
+            return False, f"PDF visual evidence page {page} is outside the available 1..{len(doc.pages)} range."
+        location = f"page {page}, region {region.strip()}"
+    else:
+        for key, raw_page in (("page", evidence.get("page")), ("visual_review.page", review.get("page"))):
+            if raw_page in (None, ""):
+                continue
+            if isinstance(raw_page, bool):
+                return False, f"Raster {key} must be 1 when supplied."
+            try:
+                page = int(raw_page)
+            except (TypeError, ValueError):
+                return False, f"Raster {key} must be 1 when supplied."
+            if page != 1:
+                return False, f"Raster {key} must be 1 for this single-image source."
+        location = f"region {region.strip()}"
+    return True, f"Agent visual review recorded for {doc.name}, bound to the original SHA-256 and {location}; pixels and biological interpretation were not machine text-verified."
 
 
 def discover_sources(case_path: Path, case: dict[str, Any], extra_refs: Any = None) -> list[SourceDoc]:
@@ -363,7 +509,7 @@ def discover_sources(case_path: Path, case: dict[str, Any], extra_refs: Any = No
     if case_path.parent.name == "input":
         try:
             for child in sorted(case_path.parent.iterdir()):
-                if child.is_file() and child.suffix.lower() in {".pdf", ".txt", ".md", ".csv", ".tsv", ".svg"}:
+                if child.is_file() and child.suffix.lower() in {".pdf", ".txt", ".md", ".csv", ".tsv", ".svg", ".png", ".jpg", ".jpeg", ".gif"}:
                     refs.append((str(child), {"kind": "path"}))
         except OSError:
             pass
@@ -531,6 +677,10 @@ def find_quote(evidence: dict[str, Any], docs: list[SourceDoc]) -> tuple[bool, s
     if requested not in (None, "") and not candidates:
         return False, f"Cited source not read or not found: {requested}"
     for doc in candidates:
+        if doc.visual is not None:
+            return _visual_quote(doc, evidence)
+        if doc.kind == "pdf" and doc.status == "empty":
+            return _visual_quote(doc, evidence)
         if _table_kind(doc) and has_structured_selector:
             return _find_table_quote(doc, evidence, quote, page)
         if page not in (None, "") and doc.pages:
@@ -544,12 +694,16 @@ def find_quote(evidence: dict[str, Any], docs: list[SourceDoc]) -> tuple[bool, s
                 if has_structured_selector:
                     detail += " Non-tabular row/field selectors were not interpreted as structured locators and were not structurally validated."
                 return True, detail
+            if doc.kind == "pdf" and evidence.get("visual_review") is not None:
+                return _visual_quote(doc, evidence)
             continue
         if quote in normalized_text(doc.text):
             detail = f"Recovered in {doc.name}."
             if has_structured_selector:
                 detail += " Non-tabular row/field selectors were not interpreted as structured locators and were not structurally validated."
             return True, detail
+        if doc.kind == "pdf" and evidence.get("visual_review") is not None:
+            return _visual_quote(doc, evidence)
     detail = "Verbatim quote not found in the cited source/locator (whitespace-normalized)."
     if has_structured_selector and all(_table_kind(doc) is None for doc in candidates):
         detail += " Non-tabular row/field selectors were not interpreted as structured locators and were not structurally validated."

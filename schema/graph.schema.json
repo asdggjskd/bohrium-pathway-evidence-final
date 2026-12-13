@@ -43,7 +43,21 @@
         "field": {"type": "string"},
         "quote": {"type": "string", "minLength": 1},
         "claim": {"type": "string"},
-        "version": {"type": ["string", "number"]}
+        "version": {"type": ["string", "number"]},
+        "visual_review": {
+          "type": "object",
+          "required": ["source", "sha256", "status", "reviewer", "region", "observation"],
+          "properties": {
+            "source": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+            "status": {"const": "reviewed"},
+            "reviewer": {"const": "agent"},
+            "page": {"type": "integer", "minimum": 1},
+            "region": {"type": "string", "minLength": 1},
+            "observation": {"type": "string", "minLength": 1}
+          },
+          "additionalProperties": true
+        }
       },
       "anyOf": [{"required": ["source"]}, {"required": ["page"]}, {"required": ["row"]}, {"required": ["field"]}],
       "additionalProperties": true
