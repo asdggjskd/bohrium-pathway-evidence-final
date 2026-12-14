@@ -1,35 +1,37 @@
-# pathway-evidence v14: visual evidence and source review
+# pathway-evidence v15: source-edit release
 
-`pathway-v14-visual` identifies this snapshot. The public entry is [outputs/SKILL.md](outputs/SKILL.md); operating details and limitations are in [outputs/METHOD.md](outputs/METHOD.md).
+`pathway-v15-source-edit` identifies this source snapshot. The clear public entry is **[outputs/SKILL.md](outputs/SKILL.md)**. The repository-root copy is only a review convenience; `GITHUB_URL.txt` continues to name `outputs/SKILL.md` as the entry.
 
-## Audited snapshot
+## Exact package and payload
 
-The exact CLI dry-run ZIP supplies 22 text resources, copied byte-for-byte at the repository root, `outputs/`, `results/`, and `skills/pathway-evidence/`. With this README and [publication.json](publication.json), the payload is exactly 90 files. The index records every resource SHA-256/Git blob identity, the audit identity, and the checked local reports.
+- Final package: `bohrium/bundles/pathway-v15-source-edit.zip`
+- Bundle SHA-256: `4060084bdc517348f9ff9039bf395e5e7f57bb33c55208a8b3fc282fd0090f51`
+- Bundle size: `678360` bytes
+- Trace: `bohrium/traces/trace_v15_source_edit.jsonl`
+- Trace SHA-256: `27f47f5652057b3520ea5fedf0a7bd410b4795179dbd2bf96cc1f9b65583ea7f`; `48736` bytes; `42` valid JSONL records
 
-```text
-bundle SHA-256: 0d2c2bd12fe40539332c975d0bb43a2ea08d3c544ae744be39eb5b5c887c3a07
-```
+The successful final audit is `bohrium/reviews/controls-v15/resource-audit-final.json`. The separate preserved FAILED two-mirror dry-run `resource-audit.json` is not accepted. Exactly 21 candidate resources, with no `lib/contracts.py`, are mirrored byte-for-byte at the repository root and in `outputs/`, `results/`, and `skills/pathway-evidence/`. With this README and `PUBLICATION.json`, the public payload is exactly **86 files**.
 
-Actual bundle provenance is `toolchain=@paper2arm/playground-cli 0.1.61`, `cli_name=playground-cli`, `cli_version=0.1.61`, `model=unknown`, `model_source=fallback`, `harness=harbor-lbg`, and `harness_source=fallback`. These are CLI metadata, not inferred model identities, submission evidence, or scoring results.
+## Historical baseline and bounded delta
 
-## v14 behavior and review boundaries
+The historical baseline is **attempt 153285, score 69.3333**. The **v15 official score has not yet been obtained**; no v15 attempt, score, or award is asserted here.
 
-- The Agent authors a source-bound graph from the supplied scientific material. Supplied source versions are copied explicitly to `graph.sources` and/or `evidence.version`; absent versions are not invented. Before export, the Agent manually reconciles requested entities, relations, directions, states, branches, feedback, zones, aliases, and legend mappings against the task and reviewed excerpts, recording the actual review in `graph.change_log`.
-- PNG, JPEG, and GIF inputs are recognized from local headers and dimensions, not decoded as UTF-8 text. Header recognition is not pixel interpretation. For claims depending on an actual image or image-only PDF page, the Agent must inspect the pixels (rendering only needed PDF pages) and author `evidence.visual_review` with the resolved source, its actual SHA-256, region, observation, `status="reviewed"`, `reviewer="agent"`, and a matching PDF page.
-- Ordinary text, structured CSV/TSV, and extracted-PDF quote verification still applies. The runner checks visual-review provenance binding and page/hash constraints; it does **not** machine-verify the Agent's visual interpretation or biological correctness. Missing actual inspection cannot be represented as reviewed or complete, and no automatic whole-source OCR or inferred visual relation is used.
+There are exactly six delta files: `GITHUB_URL.txt`, `METHOD.md`, `SKILL.md`, `lib/export.py`, `lib/source_edit.py`, `run.py`. The other **15 resources are unchanged** from the historical baseline. `PUBLICATION.json` records the actual local resource hashes, tree identity, report hashes, and validation evidence.
 
-## Checked local validation
+## v15 source-edit evidence
 
-At preparation time the saved reports were loaded and checked: visual controls **53/53**, regression replay **143/143**, metadata controls **31/31**, and source-edit controls **5 cases/145 assertions** (all expected cases and assertions passed). Report paths and hashes are in `publication.json`; test outputs and reports are not part of the public payload.
+- BEFORE: **102 passed / 55 failed** assertions (157 total).
+- Intermediate AFTER: **157/157** program assertions passed, but direct Agent PNG inspection exposed solid-black target ellipses and illegible edited labels. That intermediate state was not accepted for release.
+- FINAL: **167/167** assertions passed, with direct Agent PNG inspection of the final rich and single-group outputs recording visible edited labels and light ellipse fills. These observations are recorded in `bohrium/reviews/controls-v15/visual-inspection.json`; the images and test outputs are not public payload files.
+- Original creation: the saved example is **complete** with real SVG/PDF/PNG outputs; the missing-input case is **blocked** and emits no placeholder figure.
+- Unsupported two-stop paint: the case is **blocked**, the export report explicitly rejects the two-stop PyMuPDF paint semantics, and no fake PDF/PNG exports are produced.
 
-These are synthetic-only software controls, not formal/hidden-case answers, biological findings, an official score, or a GitHub bonus award. No claim is made that the old 141-check suite was recovered or rerun as such, and no recovered-old-141 or score claim is implied. The public payload contains no runtime traces, logs, generated images, credentials, or test outputs.
+Synthetic controls do **not** prove biological correctness and do **not** predict official scores. This source snapshot does not establish global Skill installation, formal submission, or public accessibility. Public accessibility, if separately verified later, does **not** establish a GitHub bonus award. No award is claimed.
 
-## Synthetic example
+## Local example
 
 From `outputs/` in this snapshot:
 
 ```sh
 python3 run.py --case examples/example_case.json --graph examples/example_graph.json --out /tmp/pathway-example --work-dir /tmp/pathway-work
 ```
-
-The Skill uses supplied runtime files rather than this repository or an external model service. This standalone source snapshot does not show that a Skill was globally installed, formally submitted, or awarded a score.

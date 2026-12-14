@@ -24,8 +24,6 @@ def verify_evidence(table: list[dict[str, Any]], docs: list[SourceDoc]) -> list[
     for item in table:
         found, detail = find_quote(item, docs)
         item["recovery"] = {"result": "pass" if found else "fail", "detail": detail}
-        if found and detail.startswith("Agent visual review"):
-            item["recovery"]["method"] = "agent_visual_review"
         if found:
             recovered += 1
         has_locator = any(item.get(key) not in (None, "") for key in ("source", "page", "row", "field"))
@@ -38,18 +36,10 @@ def verify_evidence(table: list[dict[str, Any]], docs: list[SourceDoc]) -> list[
             "detail": item["recovery"]["detail"],
             "element_id": item.get("element_id"),
         })
-    visual_scope = any(
-        doc.visual is not None or (doc.kind == "pdf" and doc.status == "empty") for doc in docs
-    ) or any(isinstance(item.get("visual_review"), dict) for item in table)
-    summary_detail = (
-        f"{recovered}/{len(table)} evidence records accepted through text recovery or a validated Agent visual-review binding; "
-        "visual semantics require native/LLM review."
-        if visual_scope else f"{recovered}/{len(table)} quotes found; each item also requires a locator."
-    )
     checks.insert(0, {
         "check": "evidence quote recovery summary",
         "result": "pass" if recovered == len(table) and all(item["recovery"]["result"] == "pass" for item in table) else "fail",
-        "detail": summary_detail,
+        "detail": f"{recovered}/{len(table)} quotes found; each item also requires a locator.",
     })
     unread = [doc for doc in docs if doc.status in {"missing", "unreadable"}]
     checks.append({
