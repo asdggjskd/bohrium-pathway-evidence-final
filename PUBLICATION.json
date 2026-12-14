@@ -1,8 +1,8 @@
 {
-  "schema": "pathway-v15-source-edit-publication-v1",
-  "candidate": "bohrium/compact-v15/pathway-evidence",
+  "schema": "pathway-v16-pdf-contract-publication-v1",
+  "candidate": "bohrium/compact-v16/pathway-evidence",
   "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
-  "publication_tag": "pathway-v15-source-edit",
+  "publication_tag": "pathway-v16-pdf-contract",
   "public_work_path": "outputs/SKILL.md",
   "public_root_role": "Review convenience only; GITHUB_URL.txt entry remains outputs/SKILL.md.",
   "mirror_roots": [
@@ -12,30 +12,30 @@
     "skills/pathway-evidence/"
   ],
   "resource_count": 21,
-  "resource_bytes": 148022,
-  "resource_tree_sha256": "3af97d79ffa8e26cdeece06748fd74f57fcb13f0420b74eb652a1d3d8dfbdc3d",
+  "resource_bytes": 134223,
+  "resource_tree_sha256": "c7df18e7bb622bee2bb8b24ff4ac39ea03fdafba9527c0ea42c55c786f4ded51",
   "public_payload_file_count": 86,
   "resources": [
     {
       "path": "GITHUB_URL.txt",
       "mode": "100644",
-      "size_bytes": 106,
-      "sha256": "db89090713808359c6a353414bd7dd735df3813dc520fdf318f2a7c3157f9065",
-      "git_blob_sha": "9993011fecb7c25cb18156414793d2080703ea62"
+      "size_bytes": 107,
+      "sha256": "962f88f0ed871f51d4a65d8b39e8f0764cc6b84ea6ae80b0637f34a95c1c9210",
+      "git_blob_sha": "3d73f03bf9829fbf72e988306efed21e8e0429a2"
     },
     {
       "path": "METHOD.md",
       "mode": "100644",
-      "size_bytes": 7981,
-      "sha256": "34d4ab9e51d677f5c6e73b351b053f724a23d569fe0fba1b2dd96ac19b5f5727",
-      "git_blob_sha": "af891ac57297b70374f9fedcd043436f9dff3e45"
+      "size_bytes": 6332,
+      "sha256": "6973f5d2eb56d9339db530204b1285e203a8beba6f5c044a3a8fcf6decd6176b",
+      "git_blob_sha": "4c6182f5af35fb58dd4648be372ac4386c04eb2e"
     },
     {
       "path": "SKILL.md",
       "mode": "100644",
-      "size_bytes": 2971,
-      "sha256": "c5804e83c4b798d326b18ac303e38464860490cd103720fa47b0637aaab3d60e",
-      "git_blob_sha": "4e0530f05f8e5d8e7c5ec87fa19f45e39657c55a"
+      "size_bytes": 2698,
+      "sha256": "c31f63ab56a686a84c766daaad0a749f9c67f99477e91bfae13c8032eaa24fc2",
+      "git_blob_sha": "cbc378a3a6ce2e7b4fbe428068d374832d701767"
     },
     {
       "path": "examples/README.md",
@@ -89,9 +89,9 @@
     {
       "path": "lib/export.py",
       "mode": "100755",
-      "size_bytes": 16432,
-      "sha256": "a2157c761dae584a3618bef65a784e6ef9d081711679815f4f2d9ce32e07994b",
-      "git_blob_sha": "ba8d7c9d3c5c16738760dfcdbdfd8d443624e236"
+      "size_bytes": 8634,
+      "sha256": "850007762e0e44b026c1762ab16dd3847dc2a5c1fbd74b058622a328ee01010a",
+      "git_blob_sha": "fb62238791171a11f718016e37e50983d0951673"
     },
     {
       "path": "lib/fonts.py",
@@ -103,9 +103,9 @@
     {
       "path": "lib/source_edit.py",
       "mode": "100755",
-      "size_bytes": 10901,
-      "sha256": "84ccbe827ba0237ada20e601788ce9b39ab42f91d87e1ee8807d85ca418e77af",
-      "git_blob_sha": "279580563f131fd835fe2685217feb8ef87da8df"
+      "size_bytes": 6663,
+      "sha256": "1beb6889f8cddbb07176a9f009e3c32ea7444dd8277cac06c3896fd8d2d00bc3",
+      "git_blob_sha": "9f5fdb630a536ff1f7f4453727b2b745bcd8779e"
     },
     {
       "path": "lib/svg.py",
@@ -124,9 +124,9 @@
     {
       "path": "run.py",
       "mode": "100755",
-      "size_bytes": 23236,
-      "sha256": "c2e20e83947cb5cab6c1c41295222ed65d0bc96bd4b412bddfe08ba2ce72e232",
-      "git_blob_sha": "d57ce426e20d4655ea321c688068ef07236c1343"
+      "size_bytes": 23394,
+      "sha256": "d191956d24a42d37c95a3e05b45ebe72dd65550d1ecf981148e58597af5ad1a4",
+      "git_blob_sha": "179b8575e38b7211994b3d2e74eb4543cd2029b1"
     },
     {
       "path": "schema/case.schema.json",
@@ -166,142 +166,114 @@
   ],
   "delta_from_historical_baseline": [
     "GITHUB_URL.txt",
-    "METHOD.md",
-    "SKILL.md",
-    "lib/export.py",
-    "lib/source_edit.py",
     "run.py"
   ],
-  "unchanged_resource_count": 15,
-  "bundle_path": "bohrium/bundles/pathway-v15-source-edit.zip",
-  "bundle_sha256": "4060084bdc517348f9ff9039bf395e5e7f57bb33c55208a8b3fc282fd0090f51",
-  "bundle_bytes": 678360,
-  "resource_audit_path": "bohrium/reviews/controls-v15/resource-audit-final.json",
-  "resource_audit_sha256": "f56400d617a4bd0a819d185d49482529f2cee001e47fd11d31aa6737f17beff2",
-  "prepackage_audit_path": "bohrium/reviews/controls-v15/resource-audit-prepackage.json",
-  "prepackage_audit_sha256": "696ed6e7b3ebba4469a9a1ff4bae119020d5abc61480277b713c1854b386ff72",
+  "unchanged_resource_count": 19,
+  "bundle_path": "bohrium/bundles/pathway-v16-pdf-contract.zip",
+  "bundle_sha256": "77484ca5b80a6a285e07d05fd6708c7fe37378fa3478736e19b9e0e75a283485",
+  "bundle_bytes": 659361,
+  "resource_audit_path": "bohrium/reviews/controls-v16/resource-audit-final.json",
+  "resource_audit_sha256": "4733d8feed283c1344e19eb1d1a8c81ed796b820d82613123bdf37372ca7d1e3",
+  "prepackage_audit_path": "bohrium/reviews/controls-v16/resource-audit-prepackage.json",
+  "prepackage_audit_sha256": "a75f1693c20d77a8f1a9259f5fc848fad0cf244874fd44278cff86c022236e06",
   "rejected_failed_dry_run_audit": "bohrium/reviews/controls-v15/resource-audit.json",
   "trace": {
-    "path": "bohrium/traces/trace_v15_source_edit.jsonl",
-    "sha256": "27f47f5652057b3520ea5fedf0a7bd410b4795179dbd2bf96cc1f9b65583ea7f",
-    "size_bytes": 48736,
-    "valid_records": 42
+    "path": "bohrium/traces/trace_v16_pdf_contract.jsonl",
+    "sha256": "a2233d64f28cb654c8e6d4c329829b0b000d94735ce73e34c6c9b6386f5c4e1c",
+    "size_bytes": 54124,
+    "valid_records": 48
   },
   "provenance": {
     "created_by": "agent",
     "toolchain": "@paper2arm/playground-cli 0.1.61",
-    "created_at": "2026-12-14T07:56:32Z",
+    "created_at": "2026-12-14T15:28:54Z",
     "challenge_id": "challenge-83d4f050",
     "task_id": "challenge-83d4f050",
-    "run_id": "local-20261214t075632z-59953368",
+    "run_id": "local-20261214t152854z-a3bad090",
     "harness": "harbor-lbg",
     "submission_schema": "playground-submission/v0",
     "cli_name": "playground-cli",
     "cli_version": "0.1.61"
   },
   "validation": {
-    "scope": "Actual local synthetic software controls and direct Agent PNG inspection only; no biological-correctness or score prediction.",
+    "scope": "Actual local synthetic software controls only; no biological-correctness or score prediction.",
     "historical_baseline": {
       "attempt": 153285,
       "score": 69.3333,
-      "path": "bohrium/reviews/controls-v15/baseline-from-v5.json",
-      "sha256": "9a3d6d4d5bf1b1ab8a361d39ad04bc884e3f92db7c1a667e55dc67672c8608f8"
+      "path": "bohrium/reviews/controls-v16/baseline-from-v5.json",
+      "sha256": "66b7c14740d53a94d7ee295959a79a9297c9f3485954b13eedf2469d6416ee31"
     },
-    "source_edit_before": {
-      "assertions_total": 157,
-      "assertions_passed": 102,
-      "assertions_failed": 55,
-      "path": "bohrium/reviews/controls-v15/source-edit-before.json",
-      "sha256": "9b68ff0fbcf36d00115961f6ab59bab709be6843ef52bf1a42024792ae151114",
-      "size_bytes": 138750
+    "previous_official_terminal": {
+      "attempt": 161826,
+      "score": 55,
+      "scoreIsFinal": true,
+      "path": "bohrium/traces/status_161826-final.json",
+      "sha256": "7370881a4ad7187dc44671c74abff711a3577351ebecb937ff56a65548ab1eea",
+      "size_bytes": 2258
     },
-    "source_edit_after_intermediate": {
-      "program_assertions_total": 157,
-      "program_assertions_passed": 157,
-      "release_accepted": false,
-      "visual_defect": "Both target ellipses were rendered solid black. Gene Beta and Protein Beta were present in SVG/result data but were not visibly legible in the actual PNGs.",
-      "path": "bohrium/reviews/controls-v15/source-edit-after.json",
-      "sha256": "15b4d8e134081d24ff2634d3ff5aec9bca03809ff947d4804e1115639d19d91d",
-      "size_bytes": 128914
-    },
-    "source_edit_final": {
-      "cases_passed": 5,
-      "assertions_total": 167,
-      "assertions_passed": 167,
+    "pdf_contract_ab": {
+      "before_pdf_preview": "figure.png",
+      "after_pdf_preview": "figure.pdf",
+      "assertions_total": 33,
+      "assertions_passed": 33,
       "assertions_failed": 0,
-      "path": "bohrium/reviews/controls-v15/source-edit-final.json",
-      "sha256": "96852ffa8e555e407aa827e91d3dffae659c57bd578f47465f4cdea1b0e58a77",
-      "size_bytes": 130790
+      "path": "bohrium/reviews/controls-v16/pdf-contract-ab.json",
+      "sha256": "ca87b020ad40533e25f3f843548478e72996d9599e17cda61dabe800929ff8cb",
+      "size_bytes": 12738
     },
-    "direct_agent_visual_inspection": {
-      "path": "bohrium/reviews/controls-v15/visual-inspection.json",
-      "sha256": "af35e35add1d75c938426ae26f2a2707db8ffb1ad87f6737390e685477ff3375",
-      "size_bytes": 1768,
-      "initial_pngs": [
-        {
-          "path": "bohrium/test-runs/v15-source-edits-after/rich/out/figure.png",
-          "sha256": "874e2441b30db707b35ca914697c77639f5f6cb0ab0490135de1e43f00e02e4d",
-          "size_bytes": 31800
-        },
-        {
-          "path": "bohrium/test-runs/v15-source-edits-after/single_group/out/figure.png",
-          "sha256": "eccddfb233dbd24e5f69bb6960dc051a35845fa8dc720cea191b0f35da8a59d0",
-          "size_bytes": 31122
-        }
+    "overstrict_precursor": {
+      "passed": false,
+      "assertions_total": 24,
+      "assertions_passed": 23,
+      "failed_assertions": [
+        "representative result JSON is semantically identical to v5 baseline result"
       ],
-      "final_pngs": [
-        {
-          "path": "bohrium/test-runs/v15-source-edits-final/rich/out/figure.png",
-          "sha256": "c10af3990d91391e22d2f72522130b235151c60bbd69aa79ef9d4e7d66e3a6e3",
-          "size_bytes": 36878
-        },
-        {
-          "path": "bohrium/test-runs/v15-source-edits-final/single_group/out/figure.png",
-          "sha256": "083165380ac7c7736c4a8fe74aa0c378ab190011d3bb82f0acd18c545825971b",
-          "size_bytes": 41230
-        }
-      ],
-      "final_observations": {
-        "rich": "The ellipse has a light fill and the italic label Gene Beta is clearly visible. Old Group, First, Second, Keep Me, both curves, and the arrow remain visible.",
-        "single_group": "The unrelated Reserved AlphaSuffix ellipse has a light fill and remains visible; Protein Beta is clearly visible in the edited single-text group. Other labels and geometry remain visible."
+      "path": "bohrium/reviews/controls-v16/creation-regression.json",
+      "sha256": "6bbf26ba175f063e2d3ddbd303ee84cb30b544cbd156b0a56a02b4a1c6840e54",
+      "size_bytes": 6153
+    },
+    "creation_regression_final": {
+      "passed": true,
+      "assertions_total": 24,
+      "assertions_passed": 24,
+      "normalization": {
+        "excluded": [
+          "runtime_seconds",
+          "sources[*].path"
+        ],
+        "reason": "The observed three differences were measured runtime and two local paths containing compact-v15 versus compact-v16; no other JSON differences existed."
       },
-      "export_report_observation": "The rich positive control records exactly one equivalent single-stop paint reference flattened on the PyMuPDF memory copy.",
-      "machine_biological_verification_claimed": false
+      "run_py_added_lines": [
+        "    if norm == \"pdfpreview\":",
+        "        return \"figure.pdf\" if \"figure.pdf\" in (artifact.get(\"exports\") or []) else missing_value(key, \"PDF export failed; see verification.\")"
+      ],
+      "run_py_removed_lines": [],
+      "creation_svg_png_byte_identical_to_v5": true,
+      "pdf_byte_identity_claimed": false,
+      "path": "bohrium/reviews/controls-v16/creation-regression-final.json",
+      "sha256": "df69762399b7543226329df236809122541921ed06771665b32ad66581a3ba7e",
+      "size_bytes": 6553
     },
     "original_creation_example": {
       "status": "complete",
-      "path": "bohrium/test-runs/v15-final/example-out/result.json",
-      "sha256": "6c08571b17ff2cc6d5797e0e53674fa4e89bebe79c9ed26177354774a8a3ef3f",
+      "path": "bohrium/test-runs/v16-final/example-out/result.json",
+      "sha256": "022866ec7f6f67d91990ace98d716084e047af498717dbf1d6e6aebf5ead60f1",
       "size_bytes": 18749
     },
     "original_creation_missing": {
       "status": "blocked",
+      "parse_status": "partial",
       "placeholder_or_fake_exports": false,
-      "path": "bohrium/test-runs/v15-final/missing-out/result.json",
+      "path": "bohrium/test-runs/v16-missing/missing-out/result.json",
       "sha256": "320adb7fd146de8526cca89bcacd204ef5982b8999b414ff45b5032c59553c86",
       "size_bytes": 1045
-    },
-    "unsupported_two_stop_paint": {
-      "status": "blocked",
-      "exports": [],
-      "fake_exports": false,
-      "result": {
-        "path": "bohrium/test-runs/v15-unsupported-paint/out/result.json",
-        "sha256": "7c04dd9c8cb0d1f583a19895c25a4e25a2b968594de318596e4da26c4fe7dd33",
-        "size_bytes": 16197
-      },
-      "export_report": {
-        "path": "bohrium/test-runs/v15-unsupported-paint/out/export_report.json",
-        "sha256": "7a1e8e36d8c1054809ab9146f98fcc293c3a9c180fdfa494ccfd7fb2423e48d0",
-        "size_bytes": 461
-      }
     }
   },
   "payload_identity_algorithm": "SHA256 over each sorted payload entry: 4-byte big-endian UTF-8 path length, path, NUL, ASCII mode, NUL, 8-byte big-endian byte length, then raw bytes",
   "local_preparation_only": true,
   "public_accessibility_verified_at_preparation": false,
   "formal_submission_at_preparation": false,
-  "v15_official_score_obtained": false,
-  "v15_official_score": null,
+  "v16_official_score_obtained": false,
+  "v16_official_score": null,
   "github_bonus_award_claimed": false
 }

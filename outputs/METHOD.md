@@ -37,13 +37,9 @@ Evidence accepts `source`, `page`, `row`, `field`, and `quote`; at least one sou
 
 SVG groups are named `background`, `zones`, `edges`, `nodes`, `labels`, and `legend`; every principal mark has an ID and text remains `<text>`. Coordinates are computed before serialization. Fonts use the selected runtime family with generic fallbacks. No raster is embedded in generated pathway SVG.
 
-The PyMuPDF fallback uses an in-memory conversion copy for a measured paint-compatibility defect. A local `linearGradient` is flattened only when it has one opaque stop and an explicit inline/attribute `#RGB` or `#RRGGBB` stop-color. Gradient inheritance, non-default spread, ancestor stop-opacity, stop-affecting stylesheets, and unresolved or conflicting paint URLs are rejected for this backend rather than silently becoming black. Another available renderer may still handle the original SVG. The delivered `figure.svg` is not rewritten by this conversion, and `export_report.json` records the number of flattened paint references. Dash geometry, rounded rectangles, text, and font declarations are not changed by this limited fallback.
-
 ## Source-preserving edits
 
-For `mode="edit"`, `base_svg` must identify an original editable SVG. Each edit has `target_id`, an operation (`text`, `attribute`, or `remove`), and a reason/evidence record. Text edits select an existing SVG `text`/`tspan` or a group containing exactly one text element; comments, titles, metadata, and other non-text content are not editable text targets. The selected text domain is updated as a whole, and its actual visible text must equal the requested value. Null values, vector-only groups, duplicate target IDs, and ambiguous multi-text groups fail without a successful edit record; an explicit empty string deliberately clears text. Missing targets block completion.
-
-The input SVG bytes are not modified. Unrelated element IDs, comments, geometry, and nonvisible metadata are preserved at XML-element level; nested descendants of a successfully edited text target are expected to change with it. Only successfully persisted edits are appended to `graph.change_log` and the output change logs with actual before/after values. `edit_manifest.json` identifies unchanged versus targeted elements, failed edits remain visible in verification, and exports use the edited SVG. Honest partial artifacts may remain when validation fails, but the case is not marked complete.
+For `mode="edit"`, `base_svg` must identify an original editable SVG. Each edit has `target_id`, an operation (`text`, `attribute`, or `remove`), and a reason/evidence record. The original XML tree and unrelated element IDs are retained. Missing targets block completion. `edit_manifest.json` identifies unchanged versus targeted elements and exports use the edited SVG.
 
 ## Result contract and status
 

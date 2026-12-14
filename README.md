@@ -1,30 +1,29 @@
-# pathway-evidence v15: source-edit release
+# pathway-evidence v16: PDF contract release
 
-`pathway-v15-source-edit` identifies this source snapshot. The clear public entry is **[outputs/SKILL.md](outputs/SKILL.md)**. The repository-root copy is only a review convenience; `GITHUB_URL.txt` continues to name `outputs/SKILL.md` as the entry.
+`pathway-v16-pdf-contract` identifies this source snapshot. The clear public entry is **[outputs/SKILL.md](outputs/SKILL.md)**. The repository-root copy is only a review convenience; `GITHUB_URL.txt` continues to name `outputs/SKILL.md` as the entry.
 
 ## Exact package and payload
 
-- Final package: `bohrium/bundles/pathway-v15-source-edit.zip`
-- Bundle SHA-256: `4060084bdc517348f9ff9039bf395e5e7f57bb33c55208a8b3fc282fd0090f51`
-- Bundle size: `678360` bytes
-- Trace: `bohrium/traces/trace_v15_source_edit.jsonl`
-- Trace SHA-256: `27f47f5652057b3520ea5fedf0a7bd410b4795179dbd2bf96cc1f9b65583ea7f`; `48736` bytes; `42` valid JSONL records
+- Final package: `bohrium/bundles/pathway-v16-pdf-contract.zip`
+- Bundle SHA-256: `77484ca5b80a6a285e07d05fd6708c7fe37378fa3478736e19b9e0e75a283485`
+- Bundle size: `659361` bytes
+- Trace: `bohrium/traces/trace_v16_pdf_contract.jsonl`
+- Trace SHA-256: `a2233d64f28cb654c8e6d4c329829b0b000d94735ce73e34c6c9b6386f5c4e1c`; `54124` bytes; `48` valid JSONL records
 
-The successful final audit is `bohrium/reviews/controls-v15/resource-audit-final.json`. The separate preserved FAILED two-mirror dry-run `resource-audit.json` is not accepted. Exactly 21 candidate resources, with no `lib/contracts.py`, are mirrored byte-for-byte at the repository root and in `outputs/`, `results/`, and `skills/pathway-evidence/`. With this README and `PUBLICATION.json`, the public payload is exactly **86 files**.
+The successful final audit is `bohrium/reviews/controls-v16/resource-audit-final.json`. Exactly 21 candidate resources are mirrored byte-for-byte at the repository root and in `outputs/`, `results/`, and `skills/pathway-evidence/`. With this README and `PUBLICATION.json`, the public payload is exactly **86 files**.
 
 ## Historical baseline and bounded delta
 
-The historical baseline is **attempt 153285, score 69.3333**. The **v15 official score has not yet been obtained**; no v15 attempt, score, or award is asserted here.
+The historical baseline is **attempt 153285, score 69.3333**. The previous v15 source-edit candidate received **55/100** in attempt 161826; that result does not identify a code-level cause. The **v16 official score has not yet been obtained**; no v16 attempt, score, or award is asserted here.
 
-There are exactly six delta files: `GITHUB_URL.txt`, `METHOD.md`, `SKILL.md`, `lib/export.py`, `lib/source_edit.py`, `run.py`. The other **15 resources are unchanged** from the historical baseline. `PUBLICATION.json` records the actual local resource hashes, tree identity, report hashes, and validation evidence.
+There are exactly two delta files: `GITHUB_URL.txt`, `run.py`. The other **19 resources are unchanged** from the historical baseline, including `SKILL.md`, `METHOD.md`, `lib/source_edit.py`, `lib/export.py`, and `lib/svg.py`. `run.py` has exactly two added lines and no removed lines: `pdf_preview` is handled before the generic PNG preview branch. `PUBLICATION.json` records the actual resource hashes and validation evidence.
 
-## v15 source-edit evidence
+## v16 contract and regression evidence
 
-- BEFORE: **102 passed / 55 failed** assertions (157 total).
-- Intermediate AFTER: **157/157** program assertions passed, but direct Agent PNG inspection exposed solid-black target ellipses and illegible edited labels. That intermediate state was not accepted for release.
-- FINAL: **167/167** assertions passed, with direct Agent PNG inspection of the final rich and single-group outputs recording visible edited labels and light ellipse fills. These observations are recorded in `bohrium/reviews/controls-v15/visual-inspection.json`; the images and test outputs are not public payload files.
-- Original creation: the saved example is **complete** with real SVG/PDF/PNG outputs; the missing-input case is **blocked** and emits no placeholder figure.
-- Unsupported two-stop paint: the case is **blocked**, the export report explicitly rejects the two-stop PyMuPDF paint semantics, and no fake PDF/PNG exports are produced.
+- Isolated frozen-v5 versus v16 A/B: **33/33** checks passed. v5 returned `figure.png` for `pdf_preview`; v16 returns `figure.pdf` when that real export exists and structured `missing_information` otherwise. PNG and unrelated mappings are unchanged.
+- The first regression auditor preserved an overstrict failure at **23/24**: complete result JSON differed only in measured `runtime_seconds` and two machine-specific local source paths. The corrected comparison excludes only those documented fields and passes **24/24**; both reports are retained.
+- Representative creation is **complete** with real SVG/PDF/PNG outputs; the missing-input case is **blocked/partial** and emits no placeholder figure.
+- Creation SVG and PNG are byte-identical to the v5 baseline. PDF and PNG decode successfully; PDF byte identity is not claimed.
 
 Synthetic controls do **not** prove biological correctness and do **not** predict official scores. This source snapshot does not establish global Skill installation, formal submission, or public accessibility. Public accessibility, if separately verified later, does **not** establish a GitHub bonus award. No award is claimed.
 
