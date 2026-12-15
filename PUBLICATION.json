@@ -1,8 +1,8 @@
 {
-  "schema": "pathway-v18-layout-isolation-publication-v1",
-  "candidate": "bohrium/layout-v18/pathway-evidence",
+  "schema": "pathway-v19-final-remake-publication-v1",
+  "candidate": "bohrium/remake-v19/pathway-evidence",
   "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
-  "publication_tag": "pathway-v18-layout-isolation",
+  "publication_tag": "pathway-v19-final-remake",
   "public_work_path": "outputs/SKILL.md",
   "public_root_role": "Review convenience only; GITHUB_URL.txt entry remains outputs/SKILL.md.",
   "mirror_roots": [
@@ -12,16 +12,16 @@
     "skills/pathway-evidence/"
   ],
   "resource_count": 21,
-  "resource_bytes": 140574,
-  "resource_tree_sha256": "e3f1041eb1cf18345714e03273e0794c3bebf517ec445be8a030a32b003a2264",
+  "resource_bytes": 152778,
+  "resource_tree_sha256": "a03f36f63e9ab0fb6814007e42f16562d78d4816d8929d573b89ce5ae6a4080b",
   "public_payload_file_count": 86,
   "resources": [
     {
       "path": "GITHUB_URL.txt",
       "mode": "100644",
-      "size_bytes": 111,
-      "sha256": "be9b6c8a1d75f9c3f25f8eb0160ed7cc0749e14c63c28d321d195ddb72e54979",
-      "git_blob_sha": "abb66fd9448a5f69d844c0c21b8b2e024ca67771"
+      "size_bytes": 107,
+      "sha256": "feed16113d50ef085eb98d887caf8ea12e5d6feb76fbfefd7d26ff281b5164b9",
+      "git_blob_sha": "b3b83aa92656d90b87b32b7f552769152a300f90"
     },
     {
       "path": "METHOD.md",
@@ -89,9 +89,9 @@
     {
       "path": "lib/export.py",
       "mode": "100755",
-      "size_bytes": 8634,
-      "sha256": "850007762e0e44b026c1762ab16dd3847dc2a5c1fbd74b058622a328ee01010a",
-      "git_blob_sha": "fb62238791171a11f718016e37e50983d0951673"
+      "size_bytes": 16432,
+      "sha256": "a2157c761dae584a3618bef65a784e6ef9d081711679815f4f2d9ce32e07994b",
+      "git_blob_sha": "ba8d7c9d3c5c16738760dfcdbdfd8d443624e236"
     },
     {
       "path": "lib/fonts.py",
@@ -103,9 +103,9 @@
     {
       "path": "lib/source_edit.py",
       "mode": "100755",
-      "size_bytes": 6663,
-      "sha256": "1beb6889f8cddbb07176a9f009e3c32ea7444dd8277cac06c3896fd8d2d00bc3",
-      "git_blob_sha": "9f5fdb630a536ff1f7f4453727b2b745bcd8779e"
+      "size_bytes": 10901,
+      "sha256": "84ccbe827ba0237ada20e601788ce9b39ab42f91d87e1ee8807d85ca418e77af",
+      "git_blob_sha": "279580563f131fd835fe2685217feb8ef87da8df"
     },
     {
       "path": "lib/svg.py",
@@ -124,9 +124,9 @@
     {
       "path": "run.py",
       "mode": "100755",
-      "size_bytes": 23222,
-      "sha256": "a3ec5fffa597d52b44dc145e82b5740ab389e7bdfa9eb1dc7f0b428daf3b50ce",
-      "git_blob_sha": "1f43bc2f266b2c91c840d147ca585849f980cba0"
+      "size_bytes": 23394,
+      "sha256": "d191956d24a42d37c95a3e05b45ebe72dd65550d1ecf981148e58597af5ad1a4",
+      "git_blob_sha": "179b8575e38b7211994b3d2e74eb4543cd2029b1"
     },
     {
       "path": "schema/case.schema.json",
@@ -166,29 +166,32 @@
   ],
   "delta_from_historical_baseline": [
     "GITHUB_URL.txt",
-    "lib/svg.py"
+    "lib/export.py",
+    "lib/source_edit.py",
+    "lib/svg.py",
+    "run.py"
   ],
-  "unchanged_resource_count": 19,
-  "bundle_path": "bohrium/bundles/pathway-v18-layout-isolation.zip",
-  "bundle_sha256": "052a1cbc6e8763e84098e2f2aa609db7ea4ea1d20f207a805919c67cc9239d05",
-  "bundle_bytes": 720793,
-  "resource_audit_path": "bohrium/reviews/controls-v18/resource-audit-final.json",
-  "resource_audit_sha256": "fae57f4a9e674b7859224813254eeff2c928c16da75f4de3e4465729b33100a9",
-  "prepackage_audit_path": "bohrium/reviews/controls-v18/resource-audit-prepackage.json",
-  "prepackage_audit_sha256": "8d7569a849c5659254ccb55c50c78c9521305f110c8aedbff757a796159e89ec",
+  "unchanged_resource_count": 16,
+  "bundle_path": "bohrium/bundles/pathway-v19-final-remake.zip",
+  "bundle_sha256": "aa72e01d09f900498d5430c2f2699e50c8382020475e09b5be1c9deb72d55217",
+  "bundle_bytes": 768455,
+  "resource_audit_path": "bohrium/reviews/controls-v19/resource-audit-final.json",
+  "resource_audit_sha256": "033b54a74896162b1fcc8aa99d27945523145f0a6b30efe043090de1ca646b06",
+  "prepackage_audit_path": "bohrium/reviews/controls-v19/resource-audit-prepackage.json",
+  "prepackage_audit_sha256": "96f74f9ba39105ab6a474c302463a62dc731308b899423ff62099d8b148e59f3",
   "trace": {
-    "path": "bohrium/traces/trace_v18_layout_isolation.jsonl",
-    "sha256": "dfe7da96186b6d1468a5adb5714356d0a8b758233ffde021d17180a5bf6a8081",
-    "size_bytes": 64297,
-    "valid_records": 60
+    "path": "bohrium/traces/trace_v19_final_remake.jsonl",
+    "sha256": "a69872816fe5fbd792cedf723bed9179b30fe5da69c3b00bf856766de0de040b",
+    "size_bytes": 66922,
+    "valid_records": 64
   },
   "provenance": {
     "created_by": "agent",
     "toolchain": "@paper2arm/playground-cli 0.1.61",
-    "created_at": "2026-12-15T12:26:01Z",
+    "created_at": "2026-12-15T15:22:48Z",
     "challenge_id": "challenge-83d4f050",
     "task_id": "challenge-83d4f050",
-    "run_id": "local-20261215t122601z-3a02bef9",
+    "run_id": "local-20261215t152248z-6e726a0d",
     "harness": "harbor-lbg",
     "submission_schema": "playground-submission/v0",
     "cli_name": "playground-cli",
@@ -197,17 +200,27 @@
   "validation": {
     "scope": "Synthetic software/layout controls only; not biological certification or an official-score prediction.",
     "final_audit": {
-      "path": "bohrium/reviews/controls-v18/resource-audit-final.json",
-      "sha256": "fae57f4a9e674b7859224813254eeff2c928c16da75f4de3e4465729b33100a9",
-      "size_bytes": 9925
+      "path": "bohrium/reviews/controls-v19/resource-audit-final.json",
+      "sha256": "033b54a74896162b1fcc8aa99d27945523145f0a6b30efe043090de1ca646b06",
+      "size_bytes": 10581
     },
-    "checks_passed": 22,
-    "checks_total": 22,
+    "checks_passed": 23,
+    "checks_total": 23,
     "delta_from_v5": [
       "GITHUB_URL.txt",
-      "lib/svg.py"
+      "lib/export.py",
+      "lib/source_edit.py",
+      "lib/svg.py",
+      "run.py"
     ],
-    "unchanged_v5_resources": 19,
+    "source_edit_replay": {
+      "path": "bohrium/reviews/controls-v19/source-edit-final.json",
+      "sha256": "69605766dca40d524d99a61abb9c0fafb76e447732d847f12d7eaddc1001a2cc",
+      "size_bytes": 130091,
+      "assertions": "167/167",
+      "cases": "5/5"
+    },
+    "unchanged_v5_resources": 16,
     "ordinary_result": "complete: 8 entities, 8 relations; editable_source=figure.svg; exports=['figure.pdf', 'figure.png']; failed_checks=0.",
     "dense_result": "complete: 13 entities, 13 relations; editable_source=figure.svg; exports=['figure.pdf', 'figure.png']; failed_checks=0.",
     "missing_result": {
@@ -220,18 +233,18 @@
     "repeat_svg_byte_identical": true,
     "visual_observation": {
       "files": [
-        "bohrium/test-runs/v18-final/example-out/figure.png",
-        "bohrium/test-runs/v18-final/dense-out/figure.png"
+        "bohrium/test-runs/v19-final/example-out/figure.png",
+        "bohrium/test-runs/v19-final/dense-out/figure.png"
       ],
       "observation": "Direct PNG inspection: the dense branches remain contiguous, feedback and transport are distinguishable, nuclear targets and labels are visible, and no node overlap or clipped label was observed. The ordinary example also renders all eight entities and relations."
     },
-    "resource_tree_sha256": "e3f1041eb1cf18345714e03273e0794c3bebf517ec445be8a030a32b003a2264"
+    "resource_tree_sha256": "a03f36f63e9ab0fb6814007e42f16562d78d4816d8929d573b89ce5ae6a4080b"
   },
   "payload_identity_algorithm": "SHA256 over each sorted payload entry: 4-byte big-endian UTF-8 path length, path, NUL, ASCII mode, NUL, 8-byte big-endian byte length, then raw bytes",
   "local_preparation_only": true,
   "public_accessibility_verified_at_preparation": false,
   "formal_submission_at_preparation": false,
-  "v18_official_score_obtained": false,
-  "v18_official_score": null,
+  "v19_official_score_obtained": false,
+  "v19_official_score": null,
   "github_bonus_award_claimed": false
 }

@@ -1,2 +1,2 @@
-https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v18-layout-isolation
+https://github.com/asdggjskd/bohrium-pathway-evidence-final/tree/pathway-v19-final-remake
 outputs/SKILL.md

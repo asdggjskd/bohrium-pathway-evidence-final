@@ -128,6 +128,8 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
         return context["sources"]
     if norm in {"editable", "editablesource", "editablesvg", "svg", "svgpath", "sourceartifact", "diagramfile", "diagramsource"} or ("editable" in norm and "source" in norm):
         return artifact.get("editable_source") or missing_value(key, "Editable SVG was not produced.")
+    if norm == "pdfpreview":
+        return "figure.pdf" if "figure.pdf" in (artifact.get("exports") or []) else missing_value(key, "PDF export failed; see verification.")
     if "preview" in norm or norm in {"png", "pngpath", "renderedpng", "renderpreview"}:
         return artifact.get("preview") or missing_value(key, "A real rendered PNG preview was not produced.")
     if norm in {"export", "exports", "exportedfiles", "renderedexports", "exportartifacts", "targetexports"} or ("export" in norm and "check" not in norm):
