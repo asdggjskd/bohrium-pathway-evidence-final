@@ -1,8 +1,8 @@
 {
-  "schema": "pathway-v16-pdf-contract-publication-v1",
-  "candidate": "bohrium/compact-v16/pathway-evidence",
+  "schema": "pathway-v17-mechanism-review-publication-v1",
+  "candidate": "bohrium/mechanism-v17/pathway-evidence",
   "repository": "https://github.com/asdggjskd/bohrium-pathway-evidence-final",
-  "publication_tag": "pathway-v16-pdf-contract",
+  "publication_tag": "pathway-v17-mechanism-review",
   "public_work_path": "outputs/SKILL.md",
   "public_root_role": "Review convenience only; GITHUB_URL.txt entry remains outputs/SKILL.md.",
   "mirror_roots": [
@@ -11,38 +11,38 @@
     "results/",
     "skills/pathway-evidence/"
   ],
-  "resource_count": 21,
-  "resource_bytes": 134223,
-  "resource_tree_sha256": "c7df18e7bb622bee2bb8b24ff4ac39ea03fdafba9527c0ea42c55c786f4ded51",
-  "public_payload_file_count": 86,
+  "resource_count": 26,
+  "resource_bytes": 206686,
+  "resource_tree_sha256": "8c1e82191628b48b2a2f0388f0c59dfe933e45602c8d0f9f5e6b328a02137a6a",
+  "public_payload_file_count": 106,
   "resources": [
     {
       "path": "GITHUB_URL.txt",
       "mode": "100644",
-      "size_bytes": 107,
-      "sha256": "962f88f0ed871f51d4a65d8b39e8f0764cc6b84ea6ae80b0637f34a95c1c9210",
-      "git_blob_sha": "3d73f03bf9829fbf72e988306efed21e8e0429a2"
+      "size_bytes": 111,
+      "sha256": "c7f12390c9c3a5dc69d59fdfc9dfd790e265ace97a4681be4a7f8f12daaafd85",
+      "git_blob_sha": "4e2817d134bd57c533b64be97d136e08dad407d1"
     },
     {
       "path": "METHOD.md",
       "mode": "100644",
-      "size_bytes": 6332,
-      "sha256": "6973f5d2eb56d9339db530204b1285e203a8beba6f5c044a3a8fcf6decd6176b",
-      "git_blob_sha": "4c6182f5af35fb58dd4648be372ac4386c04eb2e"
+      "size_bytes": 10485,
+      "sha256": "b1fc8b58655c518999b0c7095a8e59077d6441f1702e63c821183831966c3e2c",
+      "git_blob_sha": "940ae9a7f6e9be1b37b8e1efba7a508d13c2e098"
     },
     {
       "path": "SKILL.md",
       "mode": "100644",
-      "size_bytes": 2698,
-      "sha256": "c31f63ab56a686a84c766daaad0a749f9c67f99477e91bfae13c8032eaa24fc2",
-      "git_blob_sha": "cbc378a3a6ce2e7b4fbe428068d374832d701767"
+      "size_bytes": 6201,
+      "sha256": "cc1b91efa1d0f07a86ace4c6e15376d95839fff557d1f2319239a0b84564f376",
+      "git_blob_sha": "759953a6b48c98c52a89d876fc1a14bc579e4a76"
     },
     {
       "path": "examples/README.md",
       "mode": "100644",
-      "size_bytes": 1322,
-      "sha256": "c455b17489c3dc702d0fc3c6bb171d4a8571f469f7a0b68ad331a386ed6234a3",
-      "git_blob_sha": "2a0d9589c179dcb3637b181ee945798b0480313d"
+      "size_bytes": 2035,
+      "sha256": "2463e372d389c6f87d1193afcf6453b72aa7047b083953a3bc1fd87800b1f6d2",
+      "git_blob_sha": "f50d662e50a7642c91fa7162b506aa2e4a458bd5"
     },
     {
       "path": "examples/example_case.json",
@@ -54,9 +54,9 @@
     {
       "path": "examples/example_graph.json",
       "mode": "100644",
-      "size_bytes": 5100,
-      "sha256": "16b428032ea4561e349a69d04f11fc3d0e7e861547850ec8658bcaae35c472f4",
-      "git_blob_sha": "cfcf4dc11ce25b026619768187ac6d02e100cead"
+      "size_bytes": 7848,
+      "sha256": "3f1d8647e834a496e141408eaefd72d9880a6c0393cb646bd974488b71c39ff0",
+      "git_blob_sha": "683bd536580bb206ee8ebc02c808f59715194ad7"
     },
     {
       "path": "examples/example_source.md",
@@ -73,25 +73,46 @@
       "git_blob_sha": "9f06f5b453fa9bbac5d3dda22ee0ce1e7d54a9c4"
     },
     {
+      "path": "examples/topology_case.json",
+      "mode": "100644",
+      "size_bytes": 715,
+      "sha256": "ce9cd46315d353593eb147292838ca3851fb0a74b5795e473511daed2120cdce",
+      "git_blob_sha": "9a323a3117e393873c53cb74c52f7a2a3c653215"
+    },
+    {
+      "path": "examples/topology_graph.json",
+      "mode": "100644",
+      "size_bytes": 10622,
+      "sha256": "04571ee917f402c5edc7f40d9da5ddb8ee1a355b358fff13a0e3a57f0a0c9f9b",
+      "git_blob_sha": "2a542a75cd37af33471b5326e3752942e278f891"
+    },
+    {
+      "path": "examples/topology_source.md",
+      "mode": "100644",
+      "size_bytes": 702,
+      "sha256": "903c907b2a054618ce73919d4ee078a3866afa35d0ae8e529533501210ac6173",
+      "git_blob_sha": "c0b067cf69e3224c13e0c56abbfddfdbd20ff4a3"
+    },
+    {
       "path": "lib/caseio.py",
       "mode": "100755",
-      "size_bytes": 17814,
-      "sha256": "a53f4427c0f37e100b7f93fe738f0d70698c07c94a031a700d2ba0420619ded0",
-      "git_blob_sha": "a4571bf181ad1a6a55cdca9bfbbbee42c1a1c0c0"
+      "size_bytes": 18304,
+      "sha256": "9f3cc8d94efc3ee23ec41a7ce6f5bfc8b1d2823b00bba76f0730cd5eeb36ffc3",
+      "git_blob_sha": "1b299c8492eac6efeffe74e9803e1abdcff1014f"
     },
     {
       "path": "lib/evidence.py",
       "mode": "100755",
-      "size_bytes": 3209,
-      "sha256": "20df77778ece6f107ce59747d787eb254c283948a87b02e32f7442e524ed0815",
-      "git_blob_sha": "bddc07b64d98f5ee909de35e533a1fd65358347e"
+      "size_bytes": 10923,
+      "sha256": "73ad4bc6350c21bd5a0085f643a0f90741def706c5856342682927425f44b496",
+      "git_blob_sha": "a5211da5ad124bcffa73e679a9a83eeedcc3f35e"
     },
     {
       "path": "lib/export.py",
       "mode": "100755",
-      "size_bytes": 8634,
-      "sha256": "850007762e0e44b026c1762ab16dd3847dc2a5c1fbd74b058622a328ee01010a",
-      "git_blob_sha": "fb62238791171a11f718016e37e50983d0951673"
+      "size_bytes": 16432,
+      "sha256": "a2157c761dae584a3618bef65a784e6ef9d081711679815f4f2d9ce32e07994b",
+      "git_blob_sha": "ba8d7c9d3c5c16738760dfcdbdfd8d443624e236"
     },
     {
       "path": "lib/fonts.py",
@@ -103,30 +124,37 @@
     {
       "path": "lib/source_edit.py",
       "mode": "100755",
-      "size_bytes": 6663,
-      "sha256": "1beb6889f8cddbb07176a9f009e3c32ea7444dd8277cac06c3896fd8d2d00bc3",
-      "git_blob_sha": "9f5fdb630a536ff1f7f4453727b2b745bcd8779e"
+      "size_bytes": 10901,
+      "sha256": "84ccbe827ba0237ada20e601788ce9b39ab42f91d87e1ee8807d85ca418e77af",
+      "git_blob_sha": "279580563f131fd835fe2685217feb8ef87da8df"
     },
     {
       "path": "lib/svg.py",
       "mode": "100755",
-      "size_bytes": 29322,
-      "sha256": "4ae2a2de58ba33923d17711be31842a787f3c601d2f3e471694bdd74a3462ed1",
-      "git_blob_sha": "e2eafb3b9db3b08c13a030acea02d8150b571bdf"
+      "size_bytes": 35841,
+      "sha256": "c18df8907ad0212704c69237947b1a8d08b4ab828dccfd4895f02b3dc3b650b3",
+      "git_blob_sha": "49ddc86c89d74d53b885c8f3773215c29ae95e8c"
     },
     {
       "path": "lib/verify.py",
       "mode": "100755",
-      "size_bytes": 13742,
-      "sha256": "44343ea4c083a015bc292b0bf9be77832c179e33db5a2e70ace028aa9bd8a955",
-      "git_blob_sha": "5de9ac805b44ae3f328d22779731e9c19d9484f3"
+      "size_bytes": 14702,
+      "sha256": "233735f8f02165ff5d046c80bcf233b5ccc0e06626b018009ae61ab0e489bc41",
+      "git_blob_sha": "614c38780383e400db2977214b3b9caea47ec342"
+    },
+    {
+      "path": "references/mechanism-review.md",
+      "mode": "100644",
+      "size_bytes": 8235,
+      "sha256": "3263909971026a5783558e294df02d1f454bd0e59ba3fcc3d174d6909f20c35e",
+      "git_blob_sha": "ce071c78c590a8db7bdb65de8902d5ecb858dcd4"
     },
     {
       "path": "run.py",
       "mode": "100755",
-      "size_bytes": 23394,
-      "sha256": "d191956d24a42d37c95a3e05b45ebe72dd65550d1ecf981148e58597af5ad1a4",
-      "git_blob_sha": "179b8575e38b7211994b3d2e74eb4543cd2029b1"
+      "size_bytes": 24574,
+      "sha256": "5d5838f22893c227b04c3eaa0e5260bbedc92e3f6d732f54bfb847cbcfb86da5",
+      "git_blob_sha": "610a2fc74e5b40fb553093c7ea28a47e8d37b17b"
     },
     {
       "path": "schema/case.schema.json",
@@ -138,9 +166,9 @@
     {
       "path": "schema/graph.schema.json",
       "mode": "100644",
-      "size_bytes": 5415,
-      "sha256": "20946468e5291772c16c13ca40111cd75b2a2236fd9f4b585f6be0da3df1a072",
-      "git_blob_sha": "847b47a55a791a73c1b276b9ae80ec706cf41431"
+      "size_bytes": 8047,
+      "sha256": "caf64913efcff418e64a7ebbd2feb56826f557ef24e8b312a86a8da5ba6d1b05",
+      "git_blob_sha": "1b36193ef427ec593306de641ac422aeded7637d"
     },
     {
       "path": "schema/result.schema.json",
@@ -148,6 +176,13 @@
       "size_bytes": 1337,
       "sha256": "440db440286f1f61f583d4a3a5994520cea21eec5d4132fb564bdad4ed9d0f5d",
       "git_blob_sha": "aa5928762f5c612f1db04061e8a387a96abbfcc3"
+    },
+    {
+      "path": "scripts/selfcheck.py",
+      "mode": "100755",
+      "size_bytes": 9537,
+      "sha256": "1e849085815dde6a46af5434dc9ded387748d685ff37968051df731db72229a8",
+      "git_blob_sha": "eb57452550bd5ef424ff31f2d38edb813b480f2f"
     },
     {
       "path": "templates/aliases.json",
@@ -166,114 +201,104 @@
   ],
   "delta_from_historical_baseline": [
     "GITHUB_URL.txt",
-    "run.py"
+    "METHOD.md",
+    "SKILL.md",
+    "examples/README.md",
+    "examples/example_graph.json",
+    "examples/topology_case.json",
+    "examples/topology_graph.json",
+    "examples/topology_source.md",
+    "lib/caseio.py",
+    "lib/evidence.py",
+    "lib/export.py",
+    "lib/source_edit.py",
+    "lib/svg.py",
+    "lib/verify.py",
+    "references/mechanism-review.md",
+    "run.py",
+    "schema/graph.schema.json",
+    "scripts/selfcheck.py"
   ],
-  "unchanged_resource_count": 19,
-  "bundle_path": "bohrium/bundles/pathway-v16-pdf-contract.zip",
-  "bundle_sha256": "77484ca5b80a6a285e07d05fd6708c7fe37378fa3478736e19b9e0e75a283485",
-  "bundle_bytes": 659361,
-  "resource_audit_path": "bohrium/reviews/controls-v16/resource-audit-final.json",
-  "resource_audit_sha256": "4733d8feed283c1344e19eb1d1a8c81ed796b820d82613123bdf37372ca7d1e3",
-  "prepackage_audit_path": "bohrium/reviews/controls-v16/resource-audit-prepackage.json",
-  "prepackage_audit_sha256": "a75f1693c20d77a8f1a9259f5fc848fad0cf244874fd44278cff86c022236e06",
-  "rejected_failed_dry_run_audit": "bohrium/reviews/controls-v15/resource-audit.json",
+  "unchanged_resource_count": 8,
+  "bundle_path": "bohrium/bundles/pathway-v17-mechanism-review.zip",
+  "bundle_sha256": "82c4aa46e3577d033ca5e5320c26c3c7980d52f229a3afeb90c398c324fdd7b9",
+  "bundle_bytes": 913398,
+  "resource_audit_path": "bohrium/reviews/controls-v17/resource-audit-final.json",
+  "resource_audit_sha256": "cd0c9f1c2852c3f46d1b5f29ccc182c5207e2edcda49eeed9ed6777cf595259e",
+  "prepackage_audit_path": "bohrium/reviews/controls-v17/resource-audit-prepackage.json",
+  "prepackage_audit_sha256": "7fc8f8d248b3fa73bd797e45849082953dd24f80fdf566195ea6b8b2da512e71",
   "trace": {
-    "path": "bohrium/traces/trace_v16_pdf_contract.jsonl",
-    "sha256": "a2233d64f28cb654c8e6d4c329829b0b000d94735ce73e34c6c9b6386f5c4e1c",
-    "size_bytes": 54124,
-    "valid_records": 48
+    "path": "bohrium/traces/trace_v17_mechanism_review.jsonl",
+    "sha256": "3bab7985f4f72b8f04d21168bc0eb1d0629dec462172ff850856b17e65c39f71",
+    "size_bytes": 61189,
+    "valid_records": 56
   },
   "provenance": {
     "created_by": "agent",
     "toolchain": "@paper2arm/playground-cli 0.1.61",
-    "created_at": "2026-12-14T15:28:54Z",
+    "created_at": "2026-12-15T03:47:56Z",
     "challenge_id": "challenge-83d4f050",
     "task_id": "challenge-83d4f050",
-    "run_id": "local-20261214t152854z-a3bad090",
+    "run_id": "local-20261215t034756z-4ba6f594",
     "harness": "harbor-lbg",
     "submission_schema": "playground-submission/v0",
     "cli_name": "playground-cli",
     "cli_version": "0.1.61"
   },
   "validation": {
-    "scope": "Actual local synthetic software controls only; no biological-correctness or score prediction.",
-    "historical_baseline": {
-      "attempt": 153285,
-      "score": 69.3333,
-      "path": "bohrium/reviews/controls-v16/baseline-from-v5.json",
-      "sha256": "66b7c14740d53a94d7ee295959a79a9297c9f3485954b13eedf2469d6416ee31"
+    "scope": "Synthetic software, structural, and directly inspected rendering controls; no biological certification or score prediction.",
+    "public_task": {
+      "path": "bohrium/public-challenge-v17/task.md",
+      "sha256": "e956030a8f7153a8549d76e39d48cac7196450f9c664924a245da9cb2cdfa943",
+      "size_bytes": 13064
     },
-    "previous_official_terminal": {
-      "attempt": 161826,
-      "score": 55,
-      "scoreIsFinal": true,
-      "path": "bohrium/traces/status_161826-final.json",
-      "sha256": "7370881a4ad7187dc44671c74abff711a3577351ebecb937ff56a65548ab1eea",
-      "size_bytes": 2258
+    "selfcheck": {
+      "path": "bohrium/test-runs/v17-final-selfcheck/selfcheck-report.json",
+      "sha256": "e92ff928bb215f7793f67840c6174b3c9720bfb870f472e25db810fe8aa011c0",
+      "size_bytes": 13579,
+      "status": "pass",
+      "counts": {
+        "pass": 30,
+        "fail": 0
+      }
     },
-    "pdf_contract_ab": {
-      "before_pdf_preview": "figure.png",
-      "after_pdf_preview": "figure.pdf",
-      "assertions_total": 33,
-      "assertions_passed": 33,
-      "assertions_failed": 0,
-      "path": "bohrium/reviews/controls-v16/pdf-contract-ab.json",
-      "sha256": "ca87b020ad40533e25f3f843548478e72996d9599e17cda61dabe800929ff8cb",
-      "size_bytes": 12738
+    "source_edit": {
+      "path": "bohrium/reviews/controls-v17/source-edit-after.json",
+      "sha256": "405f76db8f681da0abc9ef41eb7720af61d8cfdd921a294edb1ab24ff2bfe833",
+      "size_bytes": 131993,
+      "assertions_passed": 167,
+      "assertions_total": 167,
+      "cases_passed": 5
     },
-    "overstrict_precursor": {
-      "passed": false,
-      "assertions_total": 24,
-      "assertions_passed": 23,
-      "failed_assertions": [
-        "representative result JSON is semantically identical to v5 baseline result"
+    "layout_ab": {
+      "path": "bohrium/reviews/controls-v17/layout-ab-report.json",
+      "sha256": "8410de4bb121799ad7d1a591e7da4f113c26d1cd05731ea7160b061f68767b95",
+      "size_bytes": 2931,
+      "baseline_canvas": [
+        1872.0,
+        1100.0
       ],
-      "path": "bohrium/reviews/controls-v16/creation-regression.json",
-      "sha256": "6bbf26ba175f063e2d3ddbd303ee84cb30b544cbd156b0a56a02b4a1c6840e54",
-      "size_bytes": 6153
-    },
-    "creation_regression_final": {
-      "passed": true,
-      "assertions_total": 24,
-      "assertions_passed": 24,
-      "normalization": {
-        "excluded": [
-          "runtime_seconds",
-          "sources[*].path"
-        ],
-        "reason": "The observed three differences were measured runtime and two local paths containing compact-v15 versus compact-v16; no other JSON differences existed."
-      },
-      "run_py_added_lines": [
-        "    if norm == \"pdfpreview\":",
-        "        return \"figure.pdf\" if \"figure.pdf\" in (artifact.get(\"exports\") or []) else missing_value(key, \"PDF export failed; see verification.\")"
+      "candidate_canvas": [
+        1440.0,
+        1131.8525798525798
       ],
-      "run_py_removed_lines": [],
-      "creation_svg_png_byte_identical_to_v5": true,
-      "pdf_byte_identity_claimed": false,
-      "path": "bohrium/reviews/controls-v16/creation-regression-final.json",
-      "sha256": "df69762399b7543226329df236809122541921ed06771665b32ad66581a3ba7e",
-      "size_bytes": 6553
+      "baseline_engine_matches_frozen_v5": true,
+      "interpretation": "On this synthetic dense input, the candidate reduces horizontal expansion and produces a more branch-coherent visual order while retaining all claims and exports. This supports a bounded software/layout improvement on the tested fixture only; it does not quantify official quality, efficiency, or biological correctness."
     },
-    "original_creation_example": {
-      "status": "complete",
-      "path": "bohrium/test-runs/v16-final/example-out/result.json",
-      "sha256": "022866ec7f6f67d91990ace98d716084e047af498717dbf1d6e6aebf5ead60f1",
-      "size_bytes": 18749
+    "reviewed_result": {
+      "path": "bohrium/test-runs/v17-reviewed-final/result.json",
+      "sha256": "e69553806cde714d2831e30004610819579b4e243f05f01ee4672898aa7cd2a5",
+      "size_bytes": 45995,
+      "case_status": "complete",
+      "summary": "complete: 13 entities, 13 relations; editable_source=figure.svg; exports=['figure.pdf', 'figure.png']; source_claims=13; failed_checks=0; warnings=0."
     },
-    "original_creation_missing": {
-      "status": "blocked",
-      "parse_status": "partial",
-      "placeholder_or_fake_exports": false,
-      "path": "bohrium/test-runs/v16-missing/missing-out/result.json",
-      "sha256": "320adb7fd146de8526cca89bcacd204ef5982b8999b414ff45b5032c59553c86",
-      "size_bytes": 1045
-    }
+    "resource_tree_sha256": "8c1e82191628b48b2a2f0388f0c59dfe933e45602c8d0f9f5e6b328a02137a6a"
   },
   "payload_identity_algorithm": "SHA256 over each sorted payload entry: 4-byte big-endian UTF-8 path length, path, NUL, ASCII mode, NUL, 8-byte big-endian byte length, then raw bytes",
   "local_preparation_only": true,
   "public_accessibility_verified_at_preparation": false,
   "formal_submission_at_preparation": false,
-  "v16_official_score_obtained": false,
-  "v16_official_score": null,
+  "v17_official_score_obtained": false,
+  "v17_official_score": null,
   "github_bonus_award_claimed": false
 }

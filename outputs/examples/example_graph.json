@@ -30,6 +30,22 @@
     {"id": "e-transport", "src": "erk_c", "dst": "erk_n", "kind": "transport", "evidence": [{"source": "example_source.md", "field": "line 10", "quote": "ERK translocates from the cytoplasm to the nucleus."}]},
     {"id": "e-myc", "src": "erk_n", "dst": "myc_gene", "kind": "activate", "label": "transcription", "evidence": [{"source": "example_source.md", "field": "line 11", "quote": "Nuclear ERK activates MYC transcription."}]}
   ],
+  "source_claims": [
+    {"id": "claim-001", "source": "example_source.md", "field": "line 4", "quote": "EGF binds EGFR at the plasma membrane.", "disposition": "represented", "entity_ids": ["egf", "egfr"], "edge_ids": ["e-bind"]},
+    {"id": "claim-002", "source": "example_source.md", "field": "line 5", "quote": "EGFR activates RAS downstream of receptor engagement.", "disposition": "represented", "entity_ids": ["egfr", "ras"], "edge_ids": ["e-ras"]},
+    {"id": "claim-003", "source": "example_source.md", "field": "line 6", "quote": "RAS activates RAF in the cytoplasm.", "disposition": "represented", "entity_ids": ["ras", "raf"], "edge_ids": ["e-raf"]},
+    {"id": "claim-004", "source": "example_source.md", "field": "line 7", "quote": "RAF phosphorylates MEK.", "disposition": "represented", "entity_ids": ["raf", "mek"], "edge_ids": ["e-mek"]},
+    {"id": "claim-005", "source": "example_source.md", "field": "line 8", "quote": "MEK phosphorylates cytoplasmic ERK.", "disposition": "represented", "entity_ids": ["mek", "erk_c"], "edge_ids": ["e-erk"]},
+    {"id": "claim-006", "source": "example_source.md", "field": "line 9", "quote": "Cytoplasmic ERK inhibits RAF by negative feedback.", "disposition": "represented", "entity_ids": ["erk_c", "raf"], "edge_ids": ["e-inhibit"]},
+    {"id": "claim-007", "source": "example_source.md", "field": "line 10", "quote": "ERK translocates from the cytoplasm to the nucleus.", "disposition": "represented", "entity_ids": ["erk_c", "erk_n"], "edge_ids": ["e-transport"]},
+    {"id": "claim-008", "source": "example_source.md", "field": "line 11", "quote": "Nuclear ERK activates MYC transcription.", "disposition": "represented", "entity_ids": ["erk_n", "myc_gene"], "edge_ids": ["e-myc"]},
+    {"id": "claim-009", "source": "example_source.md", "field": "line 12", "quote": "MYC transcription is represented by an italic MYC gene label.", "disposition": "represented", "entity_ids": ["myc_gene"], "edge_ids": [], "reason": "Entity typography constraint rather than an additional mechanism edge."}
+  ],
+  "review": {
+    "source_coverage": {"status": "checked", "reviewed_ids": ["claim-001", "claim-002", "claim-003", "claim-004", "claim-005", "claim-006", "claim-007", "claim-008", "claim-009"], "notes": "Synthetic fixture statements reconciled to all eight entities and eight edges."},
+    "direction_and_semantics": {"status": "checked", "reviewed_ids": ["e-bind", "e-ras", "e-raf", "e-mek", "e-erk", "e-inhibit", "e-transport", "e-myc"], "notes": "Directions and five relation kinds match the synthetic source text."},
+    "visual": {"status": "pending", "reason": "Inspect the newly rendered figure.png after each local run; the packaged JSON does not assert a fresh visual review."}
+  },
   "aliases": {},
   "legend_encoding": {
     "channels": [

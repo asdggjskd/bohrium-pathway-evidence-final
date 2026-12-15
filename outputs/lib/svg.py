@@ -79,8 +79,85 @@ def _wrap_label(text: str, font_path: str | None, size: float = 21.0, max_width:
     return lines or [text]
 
 
+def _flow_metrics(graph: dict[str, Any], zones: list[dict[str, Any]]) -> tuple[dict[str, int], dict[str, int]]:
+    """Return ranks and a branch-coherent topological sequence, excluding feedback."""
+    entities = [item for item in graph.get("entities", []) if isinstance(item, dict)]
+    order = {str(item.get("id")): index for index, item in enumerate(entities)}
+    zone_order = {str(zone.get("id")): index for index, zone in enumerate(zones)}
+    entity_map = {str(item.get("id")): item for item in entities}
+    indegree = {str(item.get("id")): 0 for item in entities}
+    adjacency: dict[str, list[str]] = {str(item.get("id")): [] for item in entities}
+    for edge in graph.get("edges", []):
+        if not isinstance(edge, dict):
+            continue
+        src, dst = str(edge.get("src")), str(edge.get("dst"))
+        if src not in entity_map or dst not in entity_map or src == dst:
+            continue
+        source_zone = str(entity_map[src].get("compartment"))
+        target_zone = str(entity_map[dst].get("compartment"))
+        backward_zone = zone_order.get(target_zone, 0) < zone_order.get(source_zone, 0)
+        if edge.get("feedback") or backward_zone:
+            continue
+        adjacency[src].append(dst)
+        indegree[dst] += 1
+    # DFS priority keeps a branch together; the subsequent Kahn pass preserves topology at convergence.
+    roots = [str(item.get("id")) for item in entities if indegree[str(item.get("id"))] == 0]
+    preorder: list[str] = []
+    seen: set[str] = set()
+    for root in roots + [str(item.get("id")) for item in entities]:
+        if root in seen:
+            continue
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            if node in seen:
+                continue
+            seen.add(node)
+            preorder.append(node)
+            stack.extend(reversed(adjacency[node]))
+    priority = {item: index for index, item in enumerate(preorder)}
+    ranks = {str(item.get("id")): 0 for item in entities}
+    queue = [item for item in roots]
+    sequence: list[str] = []
+    while queue:
+        queue.sort(key=lambda item: (priority.get(item, len(priority)), order.get(item, 0)))
+        src = queue.pop(0)
+        sequence.append(src)
+        for dst in adjacency[src]:
+            ranks[dst] = max(ranks[dst], ranks[src] + 1)
+            indegree[dst] -= 1
+            if indegree[dst] == 0:
+                queue.append(dst)
+    # Unmarked cycles remain visible in deterministic input/DFS order and require visual review.
+    sequence.extend(item for item in preorder if item not in set(sequence))
+    return ranks, {item: index for index, item in enumerate(sequence)}
+
+
+def _pack_rows(members: list[dict[str, Any]], width: float, gap: float = 54.0) -> list[list[dict[str, Any]]]:
+    """Wrap only non-membrane automatic zones; never shrink labels to force one row."""
+    if not members:
+        return []
+    available = max(280.0, width - 200.0 - 80.0)
+    rows: list[list[dict[str, Any]]] = []
+    current: list[dict[str, Any]] = []
+    used = 0.0
+    for member in members:
+        member_width = float(member["width"])
+        proposed = member_width if not current else used + gap + member_width
+        if current and proposed > available:
+            rows.append(current)
+            current = []
+            used = 0.0
+            proposed = member_width
+        current.append(member)
+        used = proposed
+    if current:
+        rows.append(current)
+    return rows
+
+
 def prepare_layout(graph: dict[str, Any], template: dict[str, Any], font: dict[str, Any]) -> dict[str, Any]:
-    """Compute all coordinates before writing SVG; the graph receives final geometry."""
+    """Flow-ranked, adaptive-row layout with explicit-coordinate and membrane safeguards."""
     canvas = graph.setdefault("canvas", copy.deepcopy(template.get("canvas", {"width": 1440, "height": 1100})))
     width = max(700.0, float(canvas.get("width", 1440)))
     height = max(620.0, float(canvas.get("height", 1100)))
@@ -93,9 +170,11 @@ def prepare_layout(graph: dict[str, Any], template: dict[str, Any], font: dict[s
     font_path = font.get("path")
     labels: dict[str, list[str]] = {}
     per_zone: dict[str, list[dict[str, Any]]] = {str(zone.get("id")): [] for zone in zones}
+    input_order: dict[str, int] = {}
     for index, entity in enumerate(graph.get("entities", []), start=1):
         entity["id"] = str(entity.get("id") or f"entity-{index}")
         entity["name"] = str(entity.get("name") or entity["id"])
+        input_order[entity["id"]] = index
         lines = _wrap_label(entity["name"], font_path)
         labels[entity["id"]] = lines
         measured = max((measure_text(line, 21, font_path) for line in lines), default=90)
@@ -114,10 +193,27 @@ def prepare_layout(graph: dict[str, Any], template: dict[str, Any], font: dict[s
                 entity["width"] *= scale_factor
                 entity["height"] *= scale_factor
         per_zone.setdefault(str(entity.get("compartment")), []).append(entity)
+    ranks, flow_sequence = _flow_metrics(graph, zones)
+    for zone_id, members in per_zone.items():
+        per_zone[zone_id] = sorted(members, key=lambda item: (flow_sequence.get(str(item.get("id")), len(flow_sequence)), input_order.get(str(item.get("id")), 0), str(item.get("id"))))
+    explicit_zones = {
+        zone_id for zone_id, members in per_zone.items()
+        if any(item.get("x") is not None or item.get("y") is not None for item in members)
+    }
     required_width = width
-    for members in per_zone.values():
-        needed = 200 + 120 + sum(float(item["width"]) for item in members) + max(0, len(members) - 1) * 48
+    for zone in zones:
+        zone_id = str(zone.get("id"))
+        members = per_zone.get(zone_id, [])
+        role = str(zone.get("role", zone_id or "custom"))
+        if role == "membrane" or zone_id in explicit_zones:
+            needed = 200 + 120 + sum(float(item["width"]) for item in members) + max(0, len(members) - 1) * 54
+        else:
+            widest = max((float(item["width"]) for item in members), default=128.0)
+            needed = 200 + 80 + widest
         required_width = max(required_width, needed)
+        for item in members:
+            if item.get("x") is not None:
+                required_width = max(required_width, float(item["x"]) + float(item["width"]) / 2 + 80)
     width = required_width
     title_height = 96.0
     legend_height = 290.0
@@ -125,37 +221,59 @@ def prepare_layout(graph: dict[str, Any], template: dict[str, Any], font: dict[s
     default_heights = [float(zone.get("height") or 160) for zone in zones]
     total = sum(default_heights) or available_zone_height
     scale = available_zone_height / total
+    minimum_heights = []
     for index, zone in enumerate(zones):
         role = str(zone.get("role", zone.get("id", "custom")))
-        band_height = default_heights[index] * scale
-        if role == "membrane":
-            band_height = max(62, band_height)
-        else:
-            band_height = max(90, band_height)
-        zone["_height"] = band_height
-    actual_total = sum(zone["_height"] for zone in zones)
-    if actual_total > available_zone_height:
-        correction = available_zone_height / actual_total
-        for zone in zones:
-            zone["_height"] *= correction
+        minimum = default_heights[index] * scale
+        minimum_heights.append(max(62.0 if role == "membrane" else 90.0, minimum))
     y = title_height
+    layout_rows: list[dict[str, Any]] = []
     for index, zone in enumerate(zones):
+        zone_id = str(zone.get("id"))
+        role = str(zone.get("role", zone_id or "custom"))
+        members = per_zone.get(zone_id, [])
         zone["_index"] = index
         zone["_y"] = y
-        members = per_zone.get(str(zone.get("id")), [])
-        gap = 48.0
-        used = sum(float(item["width"]) for item in members) + max(0, len(members) - 1) * gap
-        cursor = max(200.0, (width - used) / 2)
+        gap = 54.0
+        automatic = zone_id not in explicit_zones
+        rows = [members] if members and (role == "membrane" or not automatic) else _pack_rows(members, width, gap)
+        row_heights = [max(float(item["height"]) for item in row) for row in rows]
+        stack_height = sum(row_heights) + max(0, len(rows) - 1) * 104.0
+        zone_height = minimum_heights[index] if role == "membrane" else max(minimum_heights[index], stack_height + 72.0)
+        zone["_height"] = zone_height
+        row_cursor = y + (zone_height - stack_height) / 2
+        for row_index, row in enumerate(rows, start=1):
+            row_height = row_heights[row_index - 1]
+            used = sum(float(item["width"]) for item in row) + max(0, len(row) - 1) * gap
+            cursor = max(200.0, (width - used) / 2)
+            for member in row:
+                member["x"] = float(member["x"]) if member.get("x") is not None else cursor + member["width"] / 2
+                member["y"] = float(member["y"]) if member.get("y") is not None else row_cursor + row_height / 2
+                member["_zone_index"] = index
+                member["_zone_top"] = y
+                member["_layout_row"] = row_index
+                cursor += member["width"] + gap
+            layout_rows.append({
+                "zone": zone_id,
+                "row": row_index,
+                "entity_ids": [str(item.get("id")) for item in row],
+                "y": row_cursor + row_height / 2,
+            })
+            row_cursor += row_height + 104.0
+        # Empty zones still receive geometry; explicit coordinates are never recalculated.
         for member in members:
-            member["x"] = float(member["x"]) if member.get("x") is not None else cursor + member["width"] / 2
-            member["y"] = float(member["y"]) if member.get("y") is not None else y + zone["_height"] / 2
-            member["_zone_index"] = index
-            cursor += member["width"] + gap
-        y += zone["_height"]
+            member.setdefault("_zone_index", index)
+            member.setdefault("_zone_top", y)
+        y += zone_height
     graph["canvas"]["width"] = width
     graph["canvas"]["height"] = max(height, y + legend_height + 30)
     graph["legend_encoding"] = effective_encoding(graph, template)
     return {
+        "algorithm": "branch-coherent flow-ranked adaptive rows v17",
+        "flow_ranks": ranks,
+        "flow_order": sorted(flow_sequence, key=flow_sequence.get),
+        "rows": layout_rows,
+        "explicit_zones": sorted(explicit_zones),
         "title_height": title_height,
         "legend_y": y + 18,
         "legend_height": legend_height,
@@ -251,15 +369,25 @@ def _edge_geometry(edge: dict[str, Any], source: dict[str, Any], target: dict[st
         sy = source["y"] - source["height"] / 2
         ty = target["y"] - target["height"] / 2
         arch = max(95, min(190, abs(tx - sx) * 0.3))
+        clearance = max(28.0, min(sy, ty) - float(source.get("_zone_top", 0)) - 16.0)
+        arch = min(arch, clearance)
         path = f"M {_num(sx)} {_num(sy)} C {_num(sx)} {_num(sy-arch)}, {_num(tx)} {_num(ty-arch)}, {_num(tx)} {_num(ty)}"
         return path, (sx + tx) / 2, min(sy, ty) - arch * 0.72
     if feedback:
         start_x = source["x"] + source["width"] / 2
-        end_x = target["x"] + target["width"] / 2
-        path = f"M {_num(start_x)} {_num(source['y'])} C {_num(gutter)} {_num(source['y'])}, {_num(gutter)} {_num(target['y'])}, {_num(end_x)} {_num(target['y'])}"
-        return path, min(gutter, width - 34), (source["y"] + target["y"]) / 2 - 8
+        target_top = target["y"] - target["height"] / 2
+        clear_y = target_top - 32
+        # Use the outer corridor, then enter from above; never draw horizontally through a target row.
+        edge["_feedback_route"] = "perimeter_top"
+        path = (
+            f"M {_num(start_x)} {_num(source['y'])} L {_num(gutter)} {_num(source['y'])} "
+            f"L {_num(gutter)} {_num(clear_y)} L {_num(target['x'])} {_num(clear_y)} L {_num(target['x'])} {_num(target_top)}"
+        )
+        return path, max(220.0, width - 190.0), (source["y"] + target_top) / 2 - 8
     if abs(source["y"] - target["y"]) < 24:
         arch = max(40, min(120, abs(tx - sx) * 0.25))
+        clearance = max(28.0, min(sy, ty) - float(source.get("_zone_top", 0)) - 16.0)
+        arch = min(arch, clearance)
         path = f"M {_num(sx)} {_num(sy)} C {_num(sx)} {_num(sy - arch)}, {_num(tx)} {_num(ty - arch)}, {_num(tx)} {_num(ty)}"
         return path, (sx + tx) / 2, min(sy, ty) - arch * 0.72
     bend = abs(ty - sy) * 0.42
@@ -435,6 +563,8 @@ def render_svg(graph: dict[str, Any], template: dict[str, Any], font: dict[str, 
             d = _wave_path(sx, sy, tx, ty)
         feedback = bool(edge.get("feedback")) or target.get("_zone_index", 0) < source.get("_zone_index", 0)
         if feedback and abs(source["y"] - target["y"]) < 24:
+            tx, ty, ux, uy = target["x"], target["y"] - target["height"] / 2, 0, 1
+        elif feedback and edge.get("_feedback_route") == "perimeter_top":
             tx, ty, ux, uy = target["x"], target["y"] - target["height"] / 2, 0, 1
         elif feedback:
             tx, ty, ux, uy = target["x"] + target["width"] / 2, target["y"], -1, 0

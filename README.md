@@ -1,36 +1,30 @@
-# pathway-evidence v16: PDF contract release
+# pathway-evidence v17: mechanism-review release
 
-`pathway-v16-pdf-contract` identifies this source snapshot. The clear public entry is **[outputs/SKILL.md](outputs/SKILL.md)**. The repository-root copy is only a review convenience; `GITHUB_URL.txt` continues to name `outputs/SKILL.md` as the entry.
+Public tag: `pathway-v17-mechanism-review`  
+Entry for Skill installation: `outputs/SKILL.md`
 
-## Exact package and payload
+- Candidate: `bohrium/mechanism-v17/pathway-evidence`
+- Package: `bohrium/bundles/pathway-v17-mechanism-review.zip`
+- Bundle SHA-256: `82c4aa46e3577d033ca5e5320c26c3c7980d52f229a3afeb90c398c324fdd7b9`
+- Bundle size: `913398` bytes
+- Trace: `bohrium/traces/trace_v17_mechanism_review.jsonl`
+- Trace SHA-256: `3bab7985f4f72b8f04d21168bc0eb1d0629dec462172ff850856b17e65c39f71`; 56 records
+- Final audit: `bohrium/reviews/controls-v17/resource-audit-final.json`
 
-- Final package: `bohrium/bundles/pathway-v16-pdf-contract.zip`
-- Bundle SHA-256: `77484ca5b80a6a285e07d05fd6708c7fe37378fa3478736e19b9e0e75a283485`
-- Bundle size: `659361` bytes
-- Trace: `bohrium/traces/trace_v16_pdf_contract.jsonl`
-- Trace SHA-256: `a2233d64f28cb654c8e6d4c329829b0b000d94735ce73e34c6c9b6386f5c4e1c`; `54124` bytes; `48` valid JSONL records
+Exactly **26 UTF-8 text resources** are mirrored byte-for-byte at the repository root and in `outputs/`, `results/`, and `skills/pathway-evidence/`. With this README and `PUBLICATION.json`, the public payload is exactly **106 files**. The resource total is 206686 bytes; the package has 92 ZIP entries and passed CRC, duplicate, unsafe-path, symlink, and three-mirror identity checks.
 
-The successful final audit is `bohrium/reviews/controls-v16/resource-audit-final.json`. Exactly 21 candidate resources are mirrored byte-for-byte at the repository root and in `outputs/`, `results/`, and `skills/pathway-evidence/`. With this README and `PUBLICATION.json`, the public payload is exactly **86 files**.
+## Scientific-workflow changes
 
-## Historical baseline and bounded delta
+- A `source_claims` ledger now records each supplied-material statement before graph construction. Claims use `represented`, `context_only`, `uncertain`, or `excluded` dispositions and link to evidence, entities, and relations; graph/source reconciliation runs in both directions.
+- Evidence supports text and visual provenance. Image/PDF observations require an actual source/page/quote/observation record and explicit checked visual review; structural checks do not certify biology.
+- The layout reconstructs branch-priority topological order, uses adaptive rows and compartment heights, and routes cross-row feedback around the perimeter. The dense synthetic control contains 13 entities, 13 relations, two parallel branches, feedback, transport, and two nuclear targets.
+- The validated comment-safe source editor and restricted one-stop-gradient PyMuPDF export fix are retained. Missing or unsupported inputs fail closed rather than producing false success.
 
-The historical baseline is **attempt 153285, score 69.3333**. The previous v15 source-edit candidate received **55/100** in attempt 161826; that result does not identify a code-level cause. The **v16 official score has not yet been obtained**; no v16 attempt, score, or award is asserted here.
+## Measured controls
 
-There are exactly two delta files: `GITHUB_URL.txt`, `run.py`. The other **19 resources are unchanged** from the historical baseline, including `SKILL.md`, `METHOD.md`, `lib/source_edit.py`, `lib/export.py`, and `lib/svg.py`. `run.py` has exactly two added lines and no removed lines: `pdf_preview` is handled before the generic PNG preview branch. `PUBLICATION.json` records the actual resource hashes and validation evidence.
+- Final synthetic self-check: **30/30 passed**, including deterministic repeat runs, missing input, broken ledger references, and visual-provenance structure.
+- Source-edit replay: **167/167 assertions**, five expected case outcomes, unchanged inputs and candidate resources. Direct PNG inspection found `Gene Beta` and `Protein Beta` visible; the three negative cases rejected as expected.
+- Same-input frozen-v5 layout A/B: both runs completed. The baseline canvas was 1872×1100; the candidate was 1440×1131.8525798525798, with contiguous branch ordering and separated feedback on this fixture. This is not an official quality score.
+- Reviewed dense result: `complete`, 13 entities/13 relations, zero failed checks and zero warnings. Its reviewed SVG remained byte-identical after final export integration.
 
-## v16 contract and regression evidence
-
-- Isolated frozen-v5 versus v16 A/B: **33/33** checks passed. v5 returned `figure.png` for `pdf_preview`; v16 returns `figure.pdf` when that real export exists and structured `missing_information` otherwise. PNG and unrelated mappings are unchanged.
-- The first regression auditor preserved an overstrict failure at **23/24**: complete result JSON differed only in measured `runtime_seconds` and two machine-specific local source paths. The corrected comparison excludes only those documented fields and passes **24/24**; both reports are retained.
-- Representative creation is **complete** with real SVG/PDF/PNG outputs; the missing-input case is **blocked/partial** and emits no placeholder figure.
-- Creation SVG and PNG are byte-identical to the v5 baseline. PDF and PNG decode successfully; PDF byte identity is not claimed.
-
-Synthetic controls do **not** prove biological correctness and do **not** predict official scores. This source snapshot does not establish global Skill installation, formal submission, or public accessibility. Public accessibility, if separately verified later, does **not** establish a GitHub bonus award. No award is claimed.
-
-## Local example
-
-From `outputs/` in this snapshot:
-
-```sh
-python3 run.py --case examples/example_case.json --graph examples/example_graph.json --out /tmp/pathway-example --work-dir /tmp/pathway-work
-```
+The historical baseline is attempt **153285, score 69.3333**. Previous v15 and v16 attempts scored **55** and **63**; package-level results do not identify module-level causes. **No v17 official attempt, score, or GitHub-credit award is asserted in this publication.** Anonymous accessibility will be verified separately after the guarded write; it does not itself prove an awarded bonus or biological correctness.

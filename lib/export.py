@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import struct
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -18,18 +20,146 @@ def _run(command: list[str], timeout: int = 120, cwd: Path | None = None) -> tup
         return False, str(exc)
 
 
+class _UnsupportedPymupdfPaint(ValueError):
+    """Paint semantics that must not be silently approximated by the PyMuPDF backend."""
+
+
+def _local_name(element: ET.Element) -> str:
+    return element.tag.rsplit("}", 1)[-1]
+
+
+def _inline_css(element: ET.Element, properties: set[str]) -> dict[str, tuple[int, str, str]]:
+    """Read only inline declarations; do not infer a stylesheet cascade."""
+    declarations: dict[str, tuple[int, str, str]] = {}
+    for index, part in enumerate(element.get("style", "").split(";")):
+        key, separator, value = part.partition(":")
+        normalized = key.strip().lower()
+        if not separator or normalized not in properties:
+            continue
+        if normalized in declarations:
+            raise _UnsupportedPymupdfPaint(f"duplicate inline {normalized} on {element.get('id', _local_name(element))}")
+        declarations[normalized] = (index, key.strip(), value.strip())
+    return declarations
+
+
+def _single_stop_color(gradient: ET.Element, elements: list[ET.Element], reference: str, parent_by_child: dict[ET.Element, ET.Element]) -> str:
+    matches = [element for element in elements if element.get("id") == reference]
+    if len(matches) != 1 or matches[0] is not gradient or _local_name(gradient) != "linearGradient":
+        raise _UnsupportedPymupdfPaint(f"paint url(#{reference}) is not one unique local linearGradient")
+    stops = [element for element in gradient.iter() if element is not gradient and _local_name(element) == "stop"]
+    if len(stops) != 1:
+        raise _UnsupportedPymupdfPaint(f"linearGradient #{reference} has {len(stops)} stops, not one")
+    stop = stops[0]
+    declarations = _inline_css(stop, {"stop-color", "stop-opacity"})
+    color = declarations.get("stop-color", (-1, "", stop.get("stop-color", "")))[2]
+    if not re.fullmatch(r"#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})", color.strip()):
+        raise _UnsupportedPymupdfPaint(f"linearGradient #{reference} has no explicit inline/attribute #RGB/#RRGGBB stop-color")
+    opacity = declarations.get("stop-opacity", (-1, "", stop.get("stop-opacity", "1")))[2].strip()
+    if not re.fullmatch(r"1(?:\.0+)?", opacity):
+        raise _UnsupportedPymupdfPaint(f"linearGradient #{reference} has nonopaque or unsupported stop-opacity={opacity!r}")
+    if any(key.rsplit("}", 1)[-1].casefold() == "href" for key in gradient.attrib):
+        raise _UnsupportedPymupdfPaint(f"linearGradient #{reference} inherits another definition through href")
+    if gradient.get("spreadMethod", "pad").strip().lower() != "pad":
+        raise _UnsupportedPymupdfPaint(f"linearGradient #{reference} uses unsupported spread semantics")
+    ancestor = gradient
+    while ancestor is not None:
+        if ancestor.get("stop-opacity") is not None or re.search(r"(?:^|;)\s*stop-opacity\s*:", ancestor.get("style", ""), re.IGNORECASE):
+            raise _UnsupportedPymupdfPaint(f"linearGradient #{reference} has an ancestor stop-opacity declaration")
+        ancestor = parent_by_child.get(ancestor)
+    return color.strip()
+
+
+def _pymupdf_svg_preprocess(original: bytes) -> tuple[bytes, int]:
+    """Flatten only a mathematically solid one-stop gradient on a memory copy.
+
+    Other paint URLs fail this backend so another renderer may handle the original SVG.
+    No dash geometry, rounded rectangles, text, fonts, or delivered SVG bytes are changed.
+    """
+    root = ET.fromstring(original)
+    elements = list(root.iter())
+    parent_by_child = {child: parent for parent in elements for child in parent}
+    candidates: list[tuple[ET.Element, str, str, str]] = []
+    stylesheet_has_stop_semantics = False
+    paint_properties = {"fill", "stroke"}
+    for element in elements:
+        if _local_name(element) == "style":
+            css = "".join(element.itertext())
+            if re.search(r"(?:^|[;{])\s*stop-(?:color|opacity)\s*:", css, re.IGNORECASE):
+                stylesheet_has_stop_semantics = True
+            if re.search(r"(?:^|[;{])\s*(?:fill|stroke)\s*:[^;}]*url\s*\(", css, re.IGNORECASE):
+                raise _UnsupportedPymupdfPaint("stylesheet fill/stroke paint-url requires unsupported CSS cascade")
+        declarations = _inline_css(element, paint_properties)
+        for name in sorted(paint_properties):
+            attribute = element.get(name)
+            inline = declarations.get(name)
+            attribute_has_url = attribute is not None and re.search(r"url\s*\(", attribute, re.IGNORECASE) is not None
+            inline_has_url = inline is not None and re.search(r"url\s*\(", inline[2], re.IGNORECASE) is not None
+            if (attribute_has_url or inline_has_url) and attribute is not None and inline is not None:
+                raise _UnsupportedPymupdfPaint(f"conflicting attribute/inline {name} paint declarations on {element.get('id', _local_name(element))}")
+            if attribute_has_url:
+                candidates.append((element, "attribute", name, attribute))
+            elif inline_has_url:
+                candidates.append((element, "style", name, inline[2]))
+
+    if candidates and stylesheet_has_stop_semantics:
+        raise _UnsupportedPymupdfPaint("stylesheet stop-color/stop-opacity declarations prevent safe paint flattening")
+
+    replacements: dict[tuple[int, str], tuple[ET.Element, str, str, str]] = {}
+    for element, location, name, value in candidates:
+        match = re.fullmatch(r"url\(\s*(#[^)\s]+)\s*\)", value.strip(), re.IGNORECASE)
+        if not match or len(match.group(1)) < 2:
+            raise _UnsupportedPymupdfPaint(f"unsupported local paint reference {value!r}")
+        reference = match.group(1)[1:]
+        matches = [candidate for candidate in elements if candidate.get("id") == reference]
+        if len(matches) != 1:
+            raise _UnsupportedPymupdfPaint(f"paint url(#{reference}) has {len(matches)} matching IDs")
+        color = _single_stop_color(matches[0], elements, reference, parent_by_child)
+        replacements[(id(element), name)] = (element, location, name, color)
+
+    # Reject every unresolved paint URL rather than silently rendering it black.
+    for element in elements:
+        declarations = _inline_css(element, paint_properties)
+        for name in paint_properties:
+            attribute = element.get(name, "")
+            inline = declarations.get(name, (-1, "", ""))[2]
+            replacement = replacements.get((id(element), name))
+            if replacement is None and (re.search(r"url\s*\(", attribute, re.IGNORECASE) or re.search(r"url\s*\(", inline, re.IGNORECASE)):
+                raise _UnsupportedPymupdfPaint(f"unresolved {name} paint-url on {element.get('id', _local_name(element))}")
+        for (element_id, name), (_, location, _, color) in replacements.items():
+            if element_id != id(element):
+                continue
+            if location == "attribute":
+                element.set(name, color)
+            else:
+                declaration = _inline_css(element, paint_properties)[name]
+                parts = element.get("style", "").split(";")
+                parts[declaration[0]] = f" {declaration[1]}: {color}"
+                element.set("style", ";".join(parts))
+
+    if not replacements:
+        return original, 0
+    namespace = root.tag[1:].split("}", 1)[0] if root.tag.startswith("{") else ""
+    if namespace:
+        ET.register_namespace("", namespace)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True), len(replacements)
+
+
 def _pdf_from_pymupdf(svg: Path, pdf: Path) -> tuple[bool, str]:
     try:
         import fitz  # type: ignore
-        document = fitz.open(str(svg))
+        conversion_copy, flattened_count = _pymupdf_svg_preprocess(svg.read_bytes())
+        document = fitz.open(stream=conversion_copy, filetype="svg")
         payload = document.convert_to_pdf()
         document.close()
         converted = fitz.open("pdf", payload)
         converted.save(str(pdf))
         converted.close()
-        return pdf.is_file() and pdf.stat().st_size > 500, "PyMuPDF SVG to PDF"
+        detail = f"PyMuPDF SVG to PDF; equivalent single-stop paint references flattened={flattened_count}"
+        return pdf.is_file() and pdf.stat().st_size > 500, detail
     except ImportError:
         return False, "PyMuPDF unavailable"
+    except _UnsupportedPymupdfPaint as exc:
+        return False, f"unsupported PyMuPDF paint semantics: {exc}"
     except Exception as exc:
         return False, f"PyMuPDF conversion failed: {exc}"
 

@@ -138,10 +138,24 @@ def verify_layout(graph: dict[str, Any]) -> list[dict[str, Any]]:
     checks.append(check("entities remain inside declared compartments", not outside_zone, f"Outside={outside_zone}"))
     crowded = []
     for zone in graph.get("zones", []):
-        count = sum(1 for item in entities if item.get("compartment") == zone.get("id"))
-        if count > 6 and not all("x" in item and "y" in item for item in entities if item.get("compartment") == zone.get("id")):
-            crowded.append({"zone": zone.get("id"), "count": count})
-    checks.append(check("automatic layout density", not crowded, f"Zones above six automatic entities require reviewed coordinates: {crowded}."))
+        members = [item for item in entities if item.get("compartment") == zone.get("id")]
+        if len(members) > 6 and not all("_layout_row" in item or ("x" in item and "y" in item) for item in members):
+            crowded.append({"zone": zone.get("id"), "count": len(members)})
+    checks.append(check("automatic layout density", not crowded, f"Dense zones use reviewed coordinates or assigned adaptive rows: {crowded}."))
+    by_id = {str(item.get("id")): item for item in entities}
+    inversions = []
+    for index, edge in enumerate(graph.get("edges", []), start=1):
+        source = by_id.get(str(edge.get("src")))
+        target = by_id.get(str(edge.get("dst")))
+        if not source or not target or edge.get("feedback"):
+            continue
+        if source.get("compartment") == target.get("compartment") and source.get("_layout_row") == target.get("_layout_row") and float(source.get("x", 0)) > float(target.get("x", 0)) + 1:
+            inversions.append(str(edge.get("id") or f"edge-{index}"))
+    flow_check = check("same-row forward flow ordering", not inversions, f"Backward non-feedback same-row edges={inversions}; explicit feedback is routed separately.")
+    if inversions:
+        flow_check["result"] = "warn"
+        flow_check["detail"] += " Cyclic or binding notation requires Agent visual review rather than automatic reversal."
+    checks.append(flow_check)
     return checks
 
 
