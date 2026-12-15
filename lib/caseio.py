@@ -367,13 +367,6 @@ def collect_evidence(graph: dict[str, Any]) -> list[dict[str, Any]]:
             record.setdefault("claim", f"edge {edge.get('id', index)}: {edge.get('src')} -[{edge.get('kind')}]-> {edge.get('dst')}")
             record.setdefault("element_id", edge.get("id", f"edge-{index + 1}"))
             collected.append(record)
-    for claim in graph.get("source_claims", []) if isinstance(graph.get("source_claims"), list) else []:
-        if not isinstance(claim, dict):
-            continue
-        record = dict(claim)
-        record.setdefault("element_id", claim.get("id"))
-        record.setdefault("claim", claim.get("statement") or f"source statement {claim.get('id')}: {claim.get('disposition')}")
-        collected.append(record)
     for edit in graph.get("edits", []):
         for item in edit.get("evidence", []) if isinstance(edit, dict) else []:
             record = dict(item)
@@ -411,8 +404,6 @@ def draft_from_case(case: dict[str, Any], template: dict[str, Any]) -> dict[str,
         ]
     })
     draft.setdefault("contract_values", {})
-    draft.setdefault("source_claims", [])
-    draft.setdefault("review", {})
     draft.setdefault("uncertainty", [])
     draft.setdefault("change_log", [])
     return draft

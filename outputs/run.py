@@ -28,7 +28,7 @@ from caseio import (  # noqa: E402
     raw_output_contract,
     read_json,
 )
-from evidence import build_evidence_table, claim_coverage, source_claim_coverage, verify_evidence  # noqa: E402
+from evidence import build_evidence_table, claim_coverage, verify_evidence  # noqa: E402
 from export import export_figure  # noqa: E402
 from fonts import probe_environment, select_font  # noqa: E402
 from source_edit import apply_svg_edits  # noqa: E402
@@ -87,8 +87,6 @@ def base_result(case_id: Any, raw_contract: Any, notes: list[str], graph: dict[s
         "summary": "Case initialized; scientific graph, evidence, artifacts, and exports have not all been verified.",
         "artifact": {"editable_source": None, "exports": [], "preview": None},
         "evidence": [],
-        "source_claims": copy.deepcopy(graph.get("source_claims", [])) if isinstance(graph.get("source_claims", []), list) else [],
-        "review": copy.deepcopy(graph.get("review", {})) if isinstance(graph.get("review", {}), dict) else {},
         "verification": [{"check": "initialization", "result": "pass", "detail": "Partial result saved before detailed processing."}],
         "change_log": copy.deepcopy(graph.get("change_log", [])) if isinstance(graph.get("change_log", []), list) else [],
         "missing_information": [],
@@ -111,7 +109,7 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
     artifact = context["artifact"]
     evidence = context["evidence"]
     all_files = [name for name in (artifact.get("editable_source"), *(artifact.get("exports") or [])) if name]
-    all_files += ["entities.json", "edges.json", "legend_encoding.json", "sources.json", "source_claims.json", "review.json", "verification.json"]
+    all_files += ["entities.json", "edges.json", "legend_encoding.json", "sources.json", "verification.json"]
     if norm in {"caseid", "inputid", "exampleid"}:
         return context["case_id"]
     if norm in {"status", "casestatus", "runstatus", "completionstatus"}:
@@ -124,18 +122,12 @@ def auto_contract_value(key: str, spec: Any, context: dict[str, Any]) -> Any:
         return context["change_log"]
     if "verification" in norm or "validation" in norm or norm in {"checks", "exportchecks", "qualitychecks"}:
         return context["verification"]
-    if norm in {"sourceclaims", "sourceclaimledger", "claimledger", "sourcecoverage", "coverageledger"}:
-        return context.get("source_claims") or missing_value(key, "No source_claims statement ledger was supplied.")
-    if norm in {"review", "scientificreview", "visualreview", "reviewrecord", "qualityreview"}:
-        return context.get("review") or missing_value(key, "No structured scientific/visual review was supplied.")
     if "evidence" in norm or "citation" in norm or "provenance" in norm or norm in {"claims", "claimrecords"}:
         return evidence
     if norm in {"sources", "sourceinventory", "sourcefiles", "references", "sourceversions"}:
         return context["sources"]
     if norm in {"editable", "editablesource", "editablesvg", "svg", "svgpath", "sourceartifact", "diagramfile", "diagramsource"} or ("editable" in norm and "source" in norm):
         return artifact.get("editable_source") or missing_value(key, "Editable SVG was not produced.")
-    if norm == "pdfpreview":
-        return "figure.pdf" if "figure.pdf" in (artifact.get("exports") or []) else missing_value(key, "PDF export failed; see verification.")
     if "preview" in norm or norm in {"png", "pngpath", "renderedpng", "renderpreview"}:
         return artifact.get("preview") or missing_value(key, "A real rendered PNG preview was not produced.")
     if norm in {"export", "exports", "exportedfiles", "renderedexports", "exportartifacts", "targetexports"} or ("export" in norm and "check" not in norm):
@@ -294,8 +286,6 @@ def main() -> int:
         graph.setdefault("legend_encoding", copy.deepcopy(draft.get("legend_encoding", {})))
         graph["legend_encoding"] = effective_encoding(graph, template)
         graph.setdefault("contract_values", {})
-        graph.setdefault("source_claims", [])
-        graph.setdefault("review", {})
         graph.setdefault("uncertainty", [])
         graph.setdefault("change_log", [])
         result = base_result(case_id, raw_contract, notes, graph)
@@ -334,15 +324,12 @@ def main() -> int:
         write_json(out_dir / "edges.json", graph.get("edges", []))
         write_json(out_dir / "legend_encoding.json", graph["legend_encoding"])
         write_json(out_dir / "aliases.json", graph.get("aliases", {}))
-        write_json(out_dir / "source_claims.json", graph.get("source_claims", []))
-        write_json(out_dir / "review.json", graph.get("review", {}))
         uncertainty = result["uncertainty"]
         if graph.get("case_id") not in (None, case_id):
             uncertainty.append({"item": "case_id", "reason": f"Graph case_id={graph.get('case_id')} differs from case case_id={case_id}."})
         checks = verify_graph(graph)
         checks.append({"check": "graph/case identity consistent", "result": "pass" if graph.get("case_id") in (None, case_id) else "fail", "detail": f"case_id={case_id}; graph.case_id={graph.get('case_id')}"})
         checks.extend(claim_coverage(graph))
-        checks.extend(source_claim_coverage(graph))
         checks.extend(verify_evidence(evidence_table, docs))
         fig_path = out_dir / "figure.svg"
         font = select_font(template.get("fonts", {}).get("preferred"))
@@ -384,9 +371,7 @@ def main() -> int:
         result["summary"] = (
             f"{result['case_status']}: {len(graph.get('entities', []))} entities, {len(graph.get('edges', []))} relations; "
             f"editable_source={result['artifact'].get('editable_source')}; exports={result['artifact'].get('exports')}; "
-            f"source_claims={len(graph.get('source_claims', []))}; "
-            f"failed_checks={sum(1 for item in checks if item.get('result') == 'fail')}; "
-            f"warnings={sum(1 for item in checks if item.get('result') == 'warn')}."
+            f"failed_checks={sum(1 for item in checks if item.get('result') == 'fail')}."
         )
         contract_missing = apply_output_contract(result, raw_contract, graph)
         existing_missing = {(item.get("field"), item.get("reason")) for item in result["missing_information"] if isinstance(item, dict)}

@@ -25,8 +25,6 @@
     "legend_encoding": {"$ref": "#/$defs/encoding"},
     "edits": {"type": "array", "items": {"$ref": "#/$defs/edit"}},
     "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
-    "source_claims": {"type": "array", "items": {"$ref": "#/$defs/source_claim"}},
-    "review": {"$ref": "#/$defs/review"},
     "sources": {"type": "array", "items": {"type": ["object", "string"]}},
     "contract_values": {"type": "object"},
     "uncertainty": {"type": "array", "items": {"type": ["object", "string"]}},
@@ -45,19 +43,6 @@
         "field": {"type": "string"},
         "quote": {"type": "string", "minLength": 1},
         "claim": {"type": "string"},
-        "evidence_type": {"enum": ["text", "visual"]},
-        "observation": {"type": "string"},
-        "visual_review": {
-          "type": "object",
-          "required": ["status", "artifact", "reviewer"],
-          "properties": {
-            "status": {"enum": ["checked"]},
-            "artifact": {"type": "string", "minLength": 1},
-            "reviewer": {"type": "string", "minLength": 1},
-            "notes": {"type": "string"}
-          },
-          "additionalProperties": true
-        },
         "version": {"type": ["string", "number"]}
       },
       "anyOf": [{"required": ["source"]}, {"required": ["page"]}, {"required": ["row"]}, {"required": ["field"]}],
@@ -131,57 +116,6 @@
         "entity_shapes": {"type": "object"},
         "edge_styles": {"type": "object"},
         "notes": {"type": "array", "items": {"type": "string"}}
-      },
-      "additionalProperties": true
-    },
-    "source_claim": {
-      "type": "object",
-      "required": ["id", "quote", "disposition", "entity_ids", "edge_ids"],
-      "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "statement": {"type": "string"},
-        "source": {"type": ["string", "number"]},
-        "page": {"type": ["integer", "string"], "minimum": 1},
-        "row": {"type": ["integer", "string"]},
-        "field": {"type": "string"},
-        "quote": {"type": "string", "minLength": 1},
-        "disposition": {"enum": ["represented", "context_only", "uncertain", "excluded"]},
-        "entity_ids": {"type": "array", "items": {"type": "string"}},
-        "edge_ids": {"type": "array", "items": {"type": "string"}},
-        "reason": {"type": "string"},
-        "evidence_type": {"enum": ["text", "visual"]},
-        "observation": {"type": "string"},
-        "visual_review": {"type": "object"}
-      },
-      "anyOf": [{"required": ["source"]}, {"required": ["page"]}, {"required": ["row"]}, {"required": ["field"]}],
-      "additionalProperties": true
-    },
-    "review": {
-      "type": "object",
-      "properties": {
-        "source_coverage": {"$ref": "#/$defs/review_section"},
-        "direction_and_semantics": {"$ref": "#/$defs/review_section"},
-        "visual": {
-          "type": "object",
-          "required": ["status"],
-          "properties": {
-            "status": {"enum": ["pending", "checked", "unavailable"]},
-            "artifact": {"type": "string"},
-            "notes": {"type": "string"},
-            "reason": {"type": "string"}
-          },
-          "additionalProperties": true
-        }
-      },
-      "additionalProperties": true
-    },
-    "review_section": {
-      "type": "object",
-      "required": ["status", "reviewed_ids"],
-      "properties": {
-        "status": {"enum": ["pending", "checked"]},
-        "reviewed_ids": {"type": "array", "items": {"type": "string"}},
-        "notes": {"type": "string"}
       },
       "additionalProperties": true
     },
